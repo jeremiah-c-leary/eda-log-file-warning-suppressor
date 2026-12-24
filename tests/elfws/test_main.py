@@ -1,6 +1,7 @@
 
 import io
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -325,4 +326,19 @@ class test_arguments(unittest.TestCase):
             __main__.main()
 
         self.assertEqual(oContext.exception.code, 1)
+
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_report_w_numeric_author_and_comment(self, mock_stdout):
+        with tempfile.TemporaryDirectory() as sDir:
+            sSuppressionFile = os.path.join(sDir, 'numbers.yaml')
+            with open(sSuppressionFile, 'w') as oFile:
+                oFile.write('suppress:\n  rules:\n    DEF1234:\n      - msg: This is a warning\n        author: 3\n        comment: 42\n')
+            with mock.patch('sys.argv', ['elfws', 'report', sWarningFile, sSuppressionFile, sReportFile]):
+                with self.assertRaises(SystemExit) as oContext:
+                    __main__.main()
+
+        self.assertEqual(oContext.exception.code, 7)
+        lReport = log_file.read_log_file(sReportFile)
+        self.assertIn('  Suppression Author  : 3', lReport)
+        self.assertIn('  Suppression Comment : 42', lReport)
 

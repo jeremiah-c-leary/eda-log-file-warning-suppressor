@@ -303,11 +303,13 @@ def is_list(oValue):
 
 
 def update_suppression_author(oSupRule, dSup):
-    oSupRule.author = dSup.get('author', suppression.NOT_SPECIFIED)
+    oAuthor = dSup.get('author', suppression.NOT_SPECIFIED)
+    oSupRule.author = str(oAuthor)
 
 
 def update_suppression_comment(oSupRule, dSup):
-    oSupRule.comment = dSup.get('comment', suppression.NOT_SPECIFIED)
+    oComment = dSup.get('comment', suppression.NOT_SPECIFIED)
+    oSupRule.comment = str(oComment)
 
 
 def update_suppression_investigate(oSupRule, dSup):
