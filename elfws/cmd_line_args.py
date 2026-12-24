@@ -49,6 +49,7 @@ def build_check_rules_subparser(oSubparser):
 
 def build_create_subparser(oSubparser):
     parser = oSubparser.add_parser('create', help='Create suppression file')
+    add_parser_argument_to_parser(parser)
     parser.add_argument('log_file', help='Log file with warnings to extract')
     parser.add_argument('output_suppression_file', help='Suppression file to create')
     parser.add_argument('--suppression_file', help='Existing suppression file to filter out existing')
@@ -58,6 +59,7 @@ def build_create_subparser(oSubparser):
 
 def build_report_subparser(oSubparser):
     parser = oSubparser.add_parser('report', help='Generate an audit report')
+    add_parser_argument_to_parser(parser)
     add_file_arguments_to_parser(parser)
     parser.add_argument('report_file', help='Output report file')
     parser.add_argument('--junit', help='Generate JUnit XML file JUNIT')
@@ -68,6 +70,7 @@ def build_report_subparser(oSubparser):
 
 def build_suppress_subparser(oSubparser):
     parser = oSubparser.add_parser('suppress', help='Suppresses warnings in logfiles')
+    add_parser_argument_to_parser(parser)
     add_file_arguments_to_parser(parser)
     add_exit_zero_argument_to_parser(parser)
 
@@ -81,11 +84,16 @@ def add_file_arguments_to_parser(oParser):
 
 def build_show_subparser(oSubparser):
     parser = oSubparser.add_parser('show', help='Show warnings in logfiles')
+    add_parser_argument_to_parser(parser)
     parser.add_argument('log_file', help='Log file to show warnings')
     parser.add_argument('--junit', help='Generate JUnit XML file JUNIT')
     add_exit_zero_argument_to_parser(parser)
 
     parser.set_defaults(run_subcommand=subcommand.show.show)
+
+
+def add_parser_argument_to_parser(oParser):
+    oParser.add_argument('--parser', required=True, help='Parser for the log file: a built-in parser name, such as xilinx/vivado, or the path to a parser file')
 
 
 def add_exit_zero_argument_to_parser(oParser):

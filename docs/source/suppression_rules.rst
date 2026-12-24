@@ -161,7 +161,7 @@ Give each suppression file on the command line, after the log file:
 
 .. code-block:: bash
 
-   $ elfws report synth.log ip/uart/elfws.yaml project.yaml report.rpt
+   $ elfws report --parser xilinx/vivado synth.log ip/uart/elfws.yaml project.yaml report.rpt
 
 The rules from every file are combined and checked against the log file:
 

@@ -2,6 +2,7 @@
 ELFWS version         : 0.1
 Date                  : Some Date
 Log file              : tests/vendor/microsemi/designer/warning_messages_w_long_id.rpt
+Parser                : microsemi/designer
 Suppression Rule File : tests/subcommand/report/suppress_microsemi_designer_logfile_w_long_id.yaml
 
 Table of Contents:

@@ -7,10 +7,10 @@ from elfws import suppression_list
 from elfws.exit_code import ExitCode
 
 
-def apply_suppression_files(sLogFileName, lSuppressionFileNames):
+def apply_suppression_files(sLogFileName, sParserName, lSuppressionFileNames):
     oSupList = suppression_file.read_suppression_files(lSuppressionFileNames)
-    oWarnList = log_file.read_warning_list(sLogFileName)
-    oResults = SuppressionResults(sLogFileName, oWarnList, lSuppressionFileNames, oSupList)
+    oWarnList = log_file.read_warning_list(sLogFileName, sParserName)
+    oResults = SuppressionResults(sLogFileName, sParserName, oWarnList, lSuppressionFileNames, oSupList)
     oResults.apply_suppression_rules()
     return oResults
 
@@ -32,10 +32,10 @@ def choose_exit_code(oResults, fExitZero):
     return oResults.calculate_exit_code()
 
 
-def create_results_without_suppression_file(sLogFileName):
-    oWarnList = log_file.read_warning_list(sLogFileName)
+def create_results_without_suppression_file(sLogFileName, sParserName):
+    oWarnList = log_file.read_warning_list(sLogFileName, sParserName)
     oSupList = suppression_list.SuppressionList()
-    return SuppressionResults(sLogFileName, oWarnList, [suppression.NOT_SPECIFIED], oSupList)
+    return SuppressionResults(sLogFileName, sParserName, oWarnList, [suppression.NOT_SPECIFIED], oSupList)
 
 
 class SuppressionResults():
@@ -43,8 +43,9 @@ class SuppressionResults():
     The warnings in a log file after the suppression files have been applied to them.
     '''
 
-    def __init__(self, sLogFileName, oWarnList, lSuppressionFileNames, oSupList):
+    def __init__(self, sLogFileName, sParserName, oWarnList, lSuppressionFileNames, oSupList):
         self.sLogFileName = sLogFileName
+        self.sParserName = sParserName
         self.oWarnList = oWarnList
         self.lSuppressionFileNames = lSuppressionFileNames
         self.oSupList = oSupList

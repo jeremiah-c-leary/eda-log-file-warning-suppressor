@@ -53,7 +53,7 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.code, 0)
 
-        sOutput = 'usage: elfws suppress [-h] [--exit-zero]\n'
+        sOutput = 'usage: elfws suppress [-h] --parser PARSER [--exit-zero]\n'
         sOutput += '                      log_file suppression_file [suppression_file ...]\n'
         sOutput += '\n'
         sOutput += 'positional arguments:\n'
@@ -62,6 +62,8 @@ class testCmdLineArgsModule(unittest.TestCase):
         sOutput += '\n'
         sOutput += get_argparse_options_heading()
         sOutput += '  -h, --help        show this help message and exit\n'
+        sOutput += '  --parser PARSER   Parser for the log file: a built-in parser name, such as\n'
+        sOutput += '                    xilinx/vivado, or the path to a parser file\n'
         sOutput += '  --exit-zero       Exit with 0 even when unsuppressed warnings, multiply\n'
         sOutput += '                    suppressed warnings or unused suppression rules are found\n'
 
@@ -72,10 +74,10 @@ class testCmdLineArgsModule(unittest.TestCase):
     def test_each_subcommand_dispatches_to_its_function(self):
         dExpected = {
             'check-rules': (['check-rules', 'sup.yaml'], subcommand.check_rules.check_rules),
-            'create': (['create', 'log', 'out.yaml'], subcommand.create.create),
-            'report': (['report', 'log', 'sup.yaml', 'report.rpt'], subcommand.report.report),
-            'show': (['show', 'log'], subcommand.show.show),
-            'suppress': (['suppress', 'log', 'sup.yaml'], subcommand.suppress.suppress),
+            'create': (['create', '--parser', 'x/y', 'log', 'out.yaml'], subcommand.create.create),
+            'report': (['report', '--parser', 'x/y', 'log', 'sup.yaml', 'report.rpt'], subcommand.report.report),
+            'show': (['show', '--parser', 'x/y', 'log'], subcommand.show.show),
+            'suppress': (['suppress', '--parser', 'x/y', 'log', 'sup.yaml'], subcommand.suppress.suppress),
             'version': (['version'], subcommand.version.print_version),
         }
         for sName, (lArgs, fExpected) in dExpected.items():
@@ -85,7 +87,7 @@ class testCmdLineArgsModule(unittest.TestCase):
                 self.assertIs(fExpected, oCommandLineArguments.run_subcommand)
 
     def test_exit_zero_option(self):
-        for sSubcommand, lArgs in [('report', ['log', 'sup.yaml', 'report.rpt']), ('suppress', ['log', 'sup.yaml']), ('show', ['log'])]:
+        for sSubcommand, lArgs in [('report', ['--parser', 'x/y', 'log', 'sup.yaml', 'report.rpt']), ('suppress', ['--parser', 'x/y', 'log', 'sup.yaml']), ('show', ['--parser', 'x/y', 'log'])]:
             with self.subTest(subcommand=sSubcommand):
                 with mock.patch('sys.argv', ['elfws', sSubcommand] + lArgs):
                     self.assertFalse(cmd_line_args.parse_command_line_arguments().exit_zero)
@@ -95,8 +97,8 @@ class testCmdLineArgsModule(unittest.TestCase):
 
     def test_several_suppression_files(self):
         for lArgs, sLogFile, lSuppressionFiles, sReportFile in [
-            (['report', 'log', 'sup.yaml', 'report.rpt'], 'log', ['sup.yaml'], 'report.rpt'),
-            (['report', 'log', 'ip.yaml', 'sup.yaml', 'report.rpt'], 'log', ['ip.yaml', 'sup.yaml'], 'report.rpt'),
+            (['report', '--parser', 'x/y', 'log', 'sup.yaml', 'report.rpt'], 'log', ['sup.yaml'], 'report.rpt'),
+            (['report', '--parser', 'x/y', 'log', 'ip.yaml', 'sup.yaml', 'report.rpt'], 'log', ['ip.yaml', 'sup.yaml'], 'report.rpt'),
         ]:
             with mock.patch('sys.argv', ['elfws'] + lArgs):
                 oCommandLineArguments = cmd_line_args.parse_command_line_arguments()
@@ -104,7 +106,7 @@ class testCmdLineArgsModule(unittest.TestCase):
             self.assertEqual(lSuppressionFiles, oCommandLineArguments.suppression_files)
             self.assertEqual(sReportFile, oCommandLineArguments.report_file)
 
-        with mock.patch('sys.argv', ['elfws', 'suppress', 'log', 'ip.yaml', 'sup.yaml']):
+        with mock.patch('sys.argv', ['elfws', 'suppress', '--parser', 'x/y', 'log', 'ip.yaml', 'sup.yaml']):
             self.assertEqual(['ip.yaml', 'sup.yaml'], cmd_line_args.parse_command_line_arguments().suppression_files)
         with mock.patch('sys.argv', ['elfws', 'check-rules', 'ip.yaml', 'sup.yaml']):
             self.assertEqual(['ip.yaml', 'sup.yaml'], cmd_line_args.parse_command_line_arguments().suppression_files)

@@ -21,14 +21,14 @@ class test_suppression_results(unittest.TestCase):
         oSupList = suppression_list.SuppressionList()
         oSupList.add_suppression(suppression.Suppression('A', 'unused'))
 
-        oResults = suppression_results.SuppressionResults('log', oWarnList, ['sup'], oSupList)
+        oResults = suppression_results.SuppressionResults('log', 'microsemi/designer', oWarnList, ['sup'], oSupList)
         oResults.apply_suppression_rules()
 
         self.assertEqual(['B'], [o.get_id() for o in oResults.oWarnList.get_unsuppressed_warnings()])
         self.assertEqual(['A'], [o.get_id() for o in oSupList.get_suppressions()[0].get_suppressed_warnings()])
 
     def test_apply_suppression_files(self):
-        oResults = suppression_results.apply_suppression_files(sLogFile, [sSuppressionFile])
+        oResults = suppression_results.apply_suppression_files(sLogFile, 'microsemi/designer', [sSuppressionFile])
 
         self.assertEqual(sLogFile, oResults.sLogFileName)
         self.assertEqual([sSuppressionFile], oResults.lSuppressionFileNames)
@@ -36,7 +36,7 @@ class test_suppression_results(unittest.TestCase):
         self.assertEqual(1, len(oResults.oWarnList.get_unsuppressed_warnings()))
 
     def test_create_results_without_suppression_file(self):
-        oResults = suppression_results.create_results_without_suppression_file(sLogFile)
+        oResults = suppression_results.create_results_without_suppression_file(sLogFile, 'microsemi/designer')
 
         self.assertEqual(['<None>'], oResults.lSuppressionFileNames)
         self.assertEqual(0, oResults.oSupList.get_number_of_suppressions())
@@ -55,7 +55,7 @@ def build_results(lWarningIds, dRules):
         oSuppression = suppression.Suppression(sRuleId, 'message')
         oSuppression.set_options(lOptions)
         oSupList.add_suppression(oSuppression)
-    oResults = suppression_results.SuppressionResults('log', oWarnList, ['sup'], oSupList)
+    oResults = suppression_results.SuppressionResults('log', 'microsemi/designer', oWarnList, ['sup'], oSupList)
     oResults.apply_suppression_rules()
     return oResults
 

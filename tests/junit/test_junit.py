@@ -21,7 +21,7 @@ class test_arguments(unittest.TestCase):
         if os.path.isfile(sXmlFile):
             os.remove(sXmlFile)
 
-    @mock.patch('sys.argv', ['elfws', 'show', sWarningFile, '--junit', sXmlFile])
+    @mock.patch('sys.argv', ['elfws', 'show', '--parser', 'microsemi/designer', sWarningFile, '--junit', sXmlFile])
     @mock.patch('sys.stdout')
     def test_report_w_junit_output(self, mockStdout):
         with self.assertRaises(SystemExit) as oContext:

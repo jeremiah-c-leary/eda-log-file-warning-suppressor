@@ -1,11 +1,10 @@
 
-import io
 import os
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
+from elfws import error
 from elfws import parser_loader
 
 
@@ -55,51 +54,61 @@ class test_parser_loading(unittest.TestCase):
         write_file(os.path.join(sToolDir, 'parser.py~'), '')
         write_file(os.path.join(sToolDir, 'notes.txt'), '')
         write_file(os.path.join(sToolDir, 'subdir.py', 'x.py'), '')
-        lActual = [os.path.basename(s) for s in parser_loader.get_tools(sToolDir)]
-        self.assertEqual(['parser'], lActual)
+        self.assertEqual(['parser'], parser_loader.get_tools(sToolDir))
 
-    def test_user_defined_parser_overrides_built_in_parser(self):
-        write_file(os.path.join(self.sVendorDir, 'test_vendor', 'user_designer.py'),
-                   sParserTemplate.format(name='user_designer', banner='Microsemi Libero Software'))
-        with mock.patch.dict(os.environ, {'ELFWS_USER_VENDOR_DIR': self.sVendorDir}):
-            mTool = parser_loader.get_vendor_tool_module(['Microsemi Libero Software'])
-            self.assertEqual('user_designer', mTool.get_tool_name())
-            oWarnList = parser_loader.create_warning_list(['Microsemi Libero Software'], 'logfile')
-            self.assertEqual('user_designer', oWarnList.get_warnings()[0].get_id())
+    def write_parser(self, sFileName, sContent):
+        sPath = os.path.join(self.sVendorDir, sFileName)
+        write_file(sPath, sContent)
+        return sPath
 
-    def test_built_in_parser_used_when_no_user_parser_matches(self):
-        write_file(os.path.join(self.sVendorDir, 'test_vendor', 'other.py'),
-                   sParserTemplate.format(name='other', banner='Something Else'))
-        with mock.patch.dict(os.environ, {'ELFWS_USER_VENDOR_DIR': self.sVendorDir}):
-            mTool = parser_loader.get_vendor_tool_module(['Microsemi Libero Software'])
-            self.assertEqual('designer', mTool.get_tool_name())
+    def test_user_parser_is_loaded_by_path(self):
+        sParser = self.write_parser('my_parser.py', sParserTemplate.format(name='mine', banner='Microsemi Libero Software'))
+        oWarnList = parser_loader.create_warning_list(['Microsemi Libero Software'], 'logfile', sParser)
+        self.assertEqual('mine', oWarnList.get_warnings()[0].get_id())
 
-    @mock.patch('sys.stderr', new_callable=io.StringIO)
-    def test_broken_parser_is_skipped_with_warning(self, mock_stderr):
-        sBroken = os.path.join(self.sVendorDir, 'a_vendor', 'broken.py')
-        write_file(sBroken, 'this is not python\n')
-        write_file(os.path.join(self.sVendorDir, 'b_vendor', 'good.py'),
-                   sParserTemplate.format(name='good', banner='Good Log'))
-        with mock.patch.dict(os.environ, {'ELFWS_USER_VENDOR_DIR': self.sVendorDir}):
-            mTool = parser_loader.get_vendor_tool_module(['Good Log'])
-        self.assertEqual('good', mTool.get_tool_name())
-        self.assertIn('Could not load parser', mock_stderr.getvalue())
-        self.assertIn(sBroken, mock_stderr.getvalue())
+    def test_user_parser_does_not_need_vendor_or_tool_name(self):
+        sContent = sParserTemplate.format(name='mine', banner='Log').split('def is_logfile')[1]
+        sParser = self.write_parser('minimal.py', 'from elfws import warning\nfrom elfws import warning_list\n\n\ndef is_logfile' + sContent)
+        oWarnList = parser_loader.create_warning_list(['Log'], 'logfile', sParser)
+        self.assertEqual(1, oWarnList.get_number_of_warnings())
+
+    def test_missing_user_parser_file(self):
+        sParser = os.path.join(self.sVendorDir, 'does_not_exist.py')
+        with self.assertRaises(error.ElfwsError) as oContext:
+            parser_loader.load_parser(sParser)
+        self.assertEqual(2, oContext.exception.iExitCode)
+        self.assertEqual('ERROR: Parser file ' + sParser + ' does not exist.', str(oContext.exception))
+
+    def test_broken_parser_is_an_error(self):
+        sParser = self.write_parser('broken.py', 'def is_logfile(:\n')
+        with self.assertRaises(error.ElfwsError) as oContext:
+            parser_loader.load_parser(sParser)
+        self.assertEqual(2, oContext.exception.iExitCode)
+        self.assertTrue(str(oContext.exception).startswith('ERROR: Could not load parser ' + sParser + ' : SyntaxError('))
+
+    def test_parser_missing_required_functions_is_an_error(self):
+        for sContent, sMissing in [('def is_logfile(lFile):\n    return True\n', 'extract_warnings'),
+                                   ('extract_warnings = 1\n', 'is_logfile, extract_warnings')]:
+            with self.subTest(missing=sMissing):
+                sParser = self.write_parser('partial.py', sContent)
+                with self.assertRaises(error.ElfwsError) as oContext:
+                    parser_loader.load_parser(sParser)
+                self.assertEqual(2, oContext.exception.iExitCode)
+                self.assertEqual('ERROR: Parser ' + sParser + ' is missing the required functions: ' + sMissing, str(oContext.exception))
+
+    def test_user_parser_that_does_not_recognize_the_log_is_an_error(self):
+        sParser = self.write_parser('other.py', sParserTemplate.format(name='other', banner='Something Else'))
+        with self.assertRaises(error.ElfwsError) as oContext:
+            parser_loader.create_warning_list(['Microsemi Libero Software'], 'logfile', sParser)
+        self.assertEqual('ERROR: File logfile is not recognized by parser ' + sParser + '.', str(oContext.exception))
 
     def test_parsers_are_registered_under_unique_module_names(self):
-        sToolA = os.path.join(self.sVendorDir, 'vendor_a', 'tool')
-        sToolB = os.path.join(self.sVendorDir, 'vendor_b', 'tool')
-        write_file(sToolA + '.py', sParserTemplate.format(name='a', banner='A'))
-        write_file(sToolB + '.py', sParserTemplate.format(name='b', banner='B'))
-        mToolA = parser_loader.import_vendor_module(sToolA)
-        mToolB = parser_loader.import_vendor_module(sToolB)
+        sToolA = self.write_parser(os.path.join('vendor_a', 'tool.py'), sParserTemplate.format(name='a', banner='A'))
+        sToolB = self.write_parser(os.path.join('vendor_b', 'tool.py'), sParserTemplate.format(name='b', banner='B'))
+        mToolA = parser_loader.load_parser(sToolA)
+        mToolB = parser_loader.load_parser(sToolB)
         self.assertNotEqual(mToolA.__name__, mToolB.__name__)
         self.assertIs(sys.modules[mToolA.__name__], mToolA)
         self.assertIs(sys.modules[mToolB.__name__], mToolB)
         self.assertEqual('a', mToolA.get_tool_name())
         self.assertEqual('b', mToolB.get_tool_name())
-
-    def test_parser_modules_are_cached(self):
-        sTool = os.path.join(self.sVendorDir, 'vendor_a', 'tool')
-        write_file(sTool + '.py', sParserTemplate.format(name='a', banner='A'))
-        self.assertIs(parser_loader.import_vendor_module(sTool), parser_loader.import_vendor_module(sTool))

@@ -4,9 +4,9 @@ from elfws import parser_loader
 from elfws.exit_code import ExitCode
 
 
-def read_warning_list(sFileName):
+def read_warning_list(sFileName, sParserName):
     lLogFile = read_log_file(sFileName)
-    return parser_loader.create_warning_list(lLogFile, sFileName)
+    return parser_loader.create_warning_list(lLogFile, sFileName, sParserName)
 
 
 def read_log_file(sFileName):

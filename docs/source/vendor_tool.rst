@@ -4,10 +4,15 @@ Vendor Tool File
 The Vendor Tool file performs the initial parsing of warnings from the log file.
 It must contain the following functions:
 
-* get_vendor()
-* get_tool_name()
 * is_logfile()
 * extract_warnings()
+
+ELFWS reports an error, with exit code 2, if either is missing.
+
+It may also contain the following functions, which describe the tool:
+
+* get_vendor()
+* get_tool_name()
 
 imports
 -------
@@ -46,8 +51,12 @@ This function returns a string with the name of the tool.
 is_logfile
 ----------
 
-This function is responsible for parsing the logfile and determining whether it is a logfile for the tool.
+This function checks that the logfile is the kind of file the parser reads.
+ELFWS calls it on the parser named with the **--parser** option, and stops with exit code 2 if it returns False.
+This catches a parser being given the wrong file, which would otherwise report no warnings.
+
 There are typically some unique strings in the beginning of the logfile that identifies which tool generated it.
+Check for the kind of file only, not the tool version, so the parser keeps working with later versions of the tool which write the same format.
 The function must return a boolean.
 
 .. code-block:: python
