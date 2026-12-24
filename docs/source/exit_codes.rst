@@ -10,7 +10,9 @@ ELFWS provides the following exit codes to report execution status.
 +------+---------------------------------------------+
 |  1   | Suppression file error                      |
 +------+---------------------------------------------+
-|  2   | No matching log parser                      |
+|  2   | Parser error: the parser does not exist,    |
+|      | could not be loaded, or does not recognize  |
+|      | the log file                                |
 +------+---------------------------------------------+
 |  3   | No command line arguments given             |
 +------+---------------------------------------------+

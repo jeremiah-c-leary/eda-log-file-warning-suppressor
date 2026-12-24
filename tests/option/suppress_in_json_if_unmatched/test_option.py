@@ -30,7 +30,7 @@ class test_arguments(unittest.TestCase):
             os.remove(sXmlFile)
 
     @mock.patch('sys.stdout', new_callable=io.StringIO)
-    @mock.patch('sys.argv', ['elfws', 'report', os.path.join(os.path.dirname(__file__), 'warning_messages.rpt'), os.path.join(os.path.dirname(__file__), 'suppression.yaml'), sReportFile, '--junit', sXmlFile])
+    @mock.patch('sys.argv', ['elfws', 'report', '--parser', 'microsemi/designer', os.path.join(os.path.dirname(__file__), 'warning_messages.rpt'), os.path.join(os.path.dirname(__file__), 'suppression.yaml'), sReportFile, '--junit', sXmlFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
     def test_report_w_junit_output(self, mock_datetime, mock_stdout):
@@ -55,6 +55,6 @@ class test_arguments(unittest.TestCase):
 
         self.assertEqual(len(lExpected), len(lActual))
         for iIndex, sLine in enumerate(lExpected):
-            if iIndex == 3 or iIndex == 4:
+            if iIndex == 3 or iIndex == 5:
                 continue
             self.assertEqual(sLine, lActual[iIndex])

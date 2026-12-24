@@ -1,34 +1,23 @@
 User Tool Files
 ---------------
 
-ELFWS allows the user to define their own local tool files.
-This is accomplished by creating a local vendor directory and setting an environment variable.
+ELFWS allows the user to write their own tool files, for tools ELFWS does not support or log formats which differ from the built-in parsers.
 
-Creating a User Vendor Directory
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+A user tool file follows the same rules as a built-in one (see Vendor Tool File), and can be kept anywhere, for example in the project which uses it.
 
-Use the following directory structure for vendors and their tools:
+Using a User Tool File
+~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: text
+Give the path to the tool file with the **--parser** option.
+A path is recognized by its :code:`.py` extension:
 
-    <user_vendor_directory>
-     |
-     +-- <vendor name>
-          |
-          +-- <tool_name>.py
+.. code-block:: bash
 
-Refer to Adding Vendor Tools for more information on this directory structure.
+   $ elfws report --parser ./elfws_parsers/questa_lint.py lint.rpt project.yaml report.rpt
 
-Setting the Environment Variable
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ELFWS exits with exit code 2 when:
 
-Set the environment variable :code:`ELFWS_USER_VENDOR_DIR` to the location of the user vendor directory.
-ELFWS will search for a matching tool file in the user vendor directory before searching for an ELFWS tool file.
-
-Parser Search Order
-~~~~~~~~~~~~~~~~~~~
-
-Vendor directories and tool files are searched in alphabetical order.
-The first tool file whose :code:`is_logfile` function returns True is used.
-Only files ending in :code:`.py` are loaded, and :code:`__init__.py` and :code:`utils.py` are ignored.
-If a tool file cannot be imported, ELFWS prints a warning with the file path and continues searching.
+* the file does not exist,
+* the file cannot be imported,
+* the file is missing the :code:`is_logfile` or :code:`extract_warnings` function, or
+* its :code:`is_logfile` function does not recognize the log file.

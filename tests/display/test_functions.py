@@ -22,10 +22,12 @@ class test_functions(unittest.TestCase):
         lExpected.append('ELFWS version         : ' + version.version)
         lExpected.append('Date                  : ')
         lExpected.append('Log file              : some_log_file.log')
+        lExpected.append('Parser                : some/parser')
         lExpected.append('Suppression Rule File : some_rule_file.yaml')
         lExpected.append('')
 
-        lActual = display.build_header('some_log_file.log', ['some_rule_file.yaml'])
+        oResults = suppression_results.SuppressionResults('some_log_file.log', 'some/parser', None, ['some_rule_file.yaml'], None)
+        lActual = display.build_header(oResults)
 
         for iIndex, sLine in enumerate(lExpected):
             if iIndex == 2:
@@ -48,7 +50,7 @@ class test_functions(unittest.TestCase):
 
         lLogFile = log_file.read_log_file('tests/vendor/microsemi/designer/warning_messages.log')
 
-        mTool = parser_loader.get_vendor_tool_module(lLogFile)
+        mTool = parser_loader.load_parser('microsemi/designer')
         oWarnList = mTool.extract_warnings(lLogFile)
         lWarnList = oWarnList.get_warnings()
 
@@ -181,7 +183,7 @@ class test_functions(unittest.TestCase):
         lExpected.append('')
         lExpected.append('='*80)
 
-        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
 
         lActual = display.build_report_summary_section(oResults)
 
@@ -197,7 +199,7 @@ class test_functions(unittest.TestCase):
     @mock.patch('elfws.display.datetime')
     def test_build_results_lines(self, mock_datetime):
         mock_datetime.now.return_value = 'Some Date'
-        oResults = suppression_results.create_results_without_suppression_file('tests/vendor/microsemi/designer/warning_messages.log')
+        oResults = suppression_results.create_results_without_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer')
 
         lExpected = log_file.read_log_file('tests/elfws/show_output.txt')
 
@@ -210,7 +212,7 @@ class test_functions(unittest.TestCase):
         mock_stdout.write.assert_has_calls([mock.call('first'), mock.call('\n'), mock.call('second'), mock.call('\n')])
 
     def test_build_failure_summary(self):
-        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
         sExpected = 'ELFWS: 1 unsuppressed warning, 3 warnings suppressed by multiple rules, 1 unused suppression rule. See report.rpt'
         self.assertEqual(sExpected, display.build_failure_summary(oResults, 'report.rpt'))
 
@@ -243,8 +245,9 @@ class test_functions(unittest.TestCase):
         self.assertEqual(['    Comment    : why', '    Ticket     : ABC-123'], lItem[3:5])
 
     def test_header_lists_every_suppression_file(self):
-        lActual = display.build_header('some_log_file.log', ['ip.yaml', 'project.yaml'])
-        self.assertEqual(['Suppression Rule File : ip.yaml', '                        project.yaml'], lActual[4:6])
+        oResults = suppression_results.SuppressionResults('some_log_file.log', 'some/parser', None, ['ip.yaml', 'project.yaml'], None)
+        lActual = display.build_header(oResults)
+        self.assertEqual(['Suppression Rule File : ip.yaml', '                        project.yaml'], lActual[5:7])
 
     def test_suppression_file_lines_appear_only_when_rule_has_one(self):
         oSuppression = suppression.Suppression('A', 'port unused', 'jcl', 'why')

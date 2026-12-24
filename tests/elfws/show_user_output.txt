@@ -2,6 +2,7 @@
 ELFWS version         : 0.1
 Date                  : Some Date
 Log file              : tests/vendor/mentor_graphics/questa_lint/user_warning_messages.rpt
+Parser                : tests/user_defined_tools/vendor/mentor_graphics/questa_lint.py
 Suppression Rule File : <None>
 
 -----------------+--------+-----------------------------------------------------

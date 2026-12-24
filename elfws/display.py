@@ -27,7 +27,7 @@ def print_results(oResults):
 
 def build_results_lines(oResults):
     lReturn = []
-    lReturn.extend(build_header(oResults.sLogFileName, oResults.lSuppressionFileNames))
+    lReturn.extend(build_header(oResults))
     lUnsuppressedWarnings = oResults.oWarnList.get_unsuppressed_warnings()
     lReturn.extend(build_warning_table(lUnsuppressedWarnings))
     lReturn.extend(build_report_summary_section(oResults))
@@ -39,15 +39,13 @@ def print_lines(lLines):
         print(sLine)
 
 
-def build_header(sLogFileName, lSuppressionFileNames):
+def build_header(oResults):
     '''
     Creates the header which will be displayed to the screen.
 
     Parameters:
 
-      sLogFileName : (string)
-
-      lSuppressionFileNames : (list of strings)
+      oResults : (SuppressionResults object)
 
     Returns: (list of strings)
     '''
@@ -55,8 +53,9 @@ def build_header(sLogFileName, lSuppressionFileNames):
     lReturn.append('='*REPORT_WIDTH)
     lReturn.append('ELFWS version         : ' + version.version)
     lReturn.append('Date                  : ' + str(datetime.now()))
-    lReturn.append('Log file              : ' + sLogFileName)
-    lReturn.extend(build_suppression_file_names_lines(lSuppressionFileNames))
+    lReturn.append('Log file              : ' + oResults.sLogFileName)
+    lReturn.append('Parser                : ' + oResults.sParserName)
+    lReturn.extend(build_suppression_file_names_lines(oResults.lSuppressionFileNames))
     lReturn.append('')
 
     return lReturn

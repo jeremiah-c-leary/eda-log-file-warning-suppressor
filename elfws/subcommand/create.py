@@ -10,14 +10,14 @@ from elfws.exit_code import ExitCode
 
 def create(oCommandLineArguments):
 
-    lWarnings = extract_warnings_to_suppress(oCommandLineArguments.log_file, oCommandLineArguments.suppression_file)
+    lWarnings = extract_warnings_to_suppress(oCommandLineArguments.log_file, oCommandLineArguments.parser, oCommandLineArguments.suppression_file)
     dSup = create_suppression_dict(lWarnings)
     write_suppression_file(oCommandLineArguments.output_suppression_file, dSup)
 
     return ExitCode.SUCCESS
 
 
-def extract_warnings_to_suppress(sLogFileName, sSuppressionFileName):
+def extract_warnings_to_suppress(sLogFileName, sParserName, sSuppressionFileName):
     '''
     Returns the warnings which the existing suppression file does not already suppress.
 
@@ -25,16 +25,18 @@ def extract_warnings_to_suppress(sLogFileName, sSuppressionFileName):
 
       sLogFileName : (string)
 
+      sParserName : (string)
+
       sSuppressionFileName : (string) None when no existing suppression file was given
 
     Returns: (list of warning objects)
     '''
     if not was_suppression_file_given(sSuppressionFileName):
-        oWarnList = log_file.read_warning_list(sLogFileName)
+        oWarnList = log_file.read_warning_list(sLogFileName, sParserName)
         return oWarnList.get_warnings()
 
     lSuppressionFileNames = [sSuppressionFileName]
-    oResults = suppression_results.apply_suppression_files(sLogFileName, lSuppressionFileNames)
+    oResults = suppression_results.apply_suppression_files(sLogFileName, sParserName, lSuppressionFileNames)
     return oResults.oWarnList.get_unsuppressed_warnings()
 
 

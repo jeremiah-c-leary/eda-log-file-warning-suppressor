@@ -56,8 +56,9 @@ The vendor directories and tool files expand as they are added:
               +-- synplify_pro.py
               +-- design_compiler.py 
 
-ELFWS will search the elfws->vendor directory for all directories.
-It will then search each of those directories for tool files.
-ELFWS will pass the log file to each tool file and ask if the log file is from that tool.
-If the tool file does not recognize the log file, then ELFWS moves to the next tool.
-If the tool file does recognize the log file, then ELFWS uses the extract_warnings function to parse out the warnings in the file.
+Each tool file is a parser, named by its vendor directory and file name without the extension.
+For example, *microsemi/designer* is the parser in :code:`elfws/vendor/microsemi/designer.py`.
+
+The **--parser** option names the parser to use.
+ELFWS asks the parser whether it recognizes the log file, and stops with exit code 2 if it does not.
+Otherwise it uses the extract_warnings function to parse out the warnings in the file.

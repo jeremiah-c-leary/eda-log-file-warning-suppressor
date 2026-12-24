@@ -124,6 +124,14 @@ ELFWS can be invoked using **elfws** at the command line prompt:
 
 ELFWS has six subcommands:  check-rules, create, report, show, suppress and version.
 
+The create, report, show and suppress subcommands read a log file, and need the **--parser** option to say which parser reads it.
+Give either the name of a built-in parser, such as *xilinx/vivado*, or the path to a parser file of your own (see Adding Vendor Tools and User Tool Files in the documentation).
+ELFWS checks that the parser recognizes the log file, and exits with exit code 2 if it does not.
+
+.. code-block:: bash
+
+   $ elfws report --parser xilinx/vivado synth.log project.yaml report.rpt
+
 check-rules
 -----------
 
@@ -163,7 +171,8 @@ The arguments for the subcommand can be listed using the *-h* option:
 .. code-block:: bash
 
    $ elfws create -h
-   usage: elfws create [-h] [--suppression_file SUPPRESSION_FILE]
+
+   usage: elfws create [-h] --parser PARSER [--suppression_file SUPPRESSION_FILE]
                        log_file output_suppression_file
 
    positional arguments:
@@ -171,8 +180,10 @@ The arguments for the subcommand can be listed using the *-h* option:
      output_suppression_file
                            Suppression file to create
 
-   optional arguments:
+   options:
      -h, --help            show this help message and exit
+     --parser PARSER       Parser for the log file: a built-in parser name, such
+                           as xilinx/vivado, or the path to a parser file
      --suppression_file SUPPRESSION_FILE
                            Existing suppression file to filter out existing
 
@@ -204,7 +215,7 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws report -h
 
-   usage: elfws report [-h] [--junit JUNIT] [--exit-zero]
+   usage: elfws report [-h] --parser PARSER [--junit JUNIT] [--exit-zero]
                        log_file suppression_file [suppression_file ...]
                        report_file
 
@@ -215,6 +226,8 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    options:
      -h, --help        show this help message and exit
+     --parser PARSER   Parser for the log file: a built-in parser name, such as
+                       xilinx/vivado, or the path to a parser file
      --junit JUNIT     Generate JUnit XML file JUNIT
      --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
                        suppressed warnings or unused suppression rules are found
@@ -235,16 +248,18 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws show -h
 
-   usage: elfws show [-h] [--junit JUNIT] [--exit-zero] log_file
+   usage: elfws show [-h] --parser PARSER [--junit JUNIT] [--exit-zero] log_file
 
    positional arguments:
-     log_file       Log file to show warnings
+     log_file         Log file to show warnings
 
    options:
-     -h, --help     show this help message and exit
-     --junit JUNIT  Generate JUnit XML file JUNIT
-     --exit-zero    Exit with 0 even when unsuppressed warnings, multiply
-                    suppressed warnings or unused suppression rules are found
+     -h, --help       show this help message and exit
+     --parser PARSER  Parser for the log file: a built-in parser name, such as
+                      xilinx/vivado, or the path to a parser file
+     --junit JUNIT    Generate JUnit XML file JUNIT
+     --exit-zero      Exit with 0 even when unsuppressed warnings, multiply
+                      suppressed warnings or unused suppression rules are found
 
 suppress
 --------
@@ -265,7 +280,7 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws suppress -h
 
-   usage: elfws suppress [-h] [--exit-zero]
+   usage: elfws suppress [-h] --parser PARSER [--exit-zero]
                          log_file suppression_file [suppression_file ...]
 
    positional arguments:
@@ -274,6 +289,8 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    options:
      -h, --help        show this help message and exit
+     --parser PARSER   Parser for the log file: a built-in parser name, such as
+                       xilinx/vivado, or the path to a parser file
      --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
                        suppressed warnings or unused suppression rules are found
 

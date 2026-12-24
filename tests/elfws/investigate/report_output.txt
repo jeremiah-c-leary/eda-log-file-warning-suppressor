@@ -2,6 +2,7 @@
 ELFWS version         : 0.1
 Date                  : Some Date
 Log file              : tests/vendor/microsemi/designer/warning_messages.log
+Parser                : microsemi/designer
 Suppression Rule File : tests/elfws/investigate/suppression.yaml
 
 Table of Contents:
