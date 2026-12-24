@@ -1,0 +1,7 @@
+suppress:
+  rules:
+    NO_ID:
+      - msg: This is a warning without an ID
+        comment: Reviewed with the design.
+      - msg: never matches
+        comment: Left over.

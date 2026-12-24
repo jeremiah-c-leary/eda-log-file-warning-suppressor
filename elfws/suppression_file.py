@@ -9,9 +9,27 @@ from elfws.exit_code import ExitCode
 ALLOWED_RULE_KEYS = ['author', 'comment', 'investigate', 'msg', 'options', 'ticket']
 
 
-def read_suppression_list(sFileName):
-    dSuppression = read_suppression_file(sFileName)
-    return create_suppression_list(dSuppression)
+def read_suppression_files(lFileNames):
+    '''
+    Reads every suppression file and combines their rules into one suppression list.
+
+    When there are several files, each rule and each error is labelled with the file it came from.
+
+    Parameters:
+
+       lFileNames : (list of strings)
+
+    Returns:  suppression list object
+    '''
+    oExtractor = SuppressionRuleExtractor()
+    lRules = []
+    for sFileName in lFileNames:
+        dSuppression = read_suppression_file(sFileName)
+        sFileLabel = choose_file_label(sFileName, lFileNames)
+        lRules.extend(oExtractor.extract_rules_from_file(sFileLabel, dSuppression))
+    raise_if_suppression_file_has_errors(oExtractor.lErrors)
+
+    return build_suppression_list(lRules)
 
 
 def read_suppression_file(sFileName):
@@ -69,10 +87,15 @@ class SuppressionRuleExtractor():
     def __init__(self):
         self.lErrors = []
         self.dRuleLocations = {}
+        self.sFileLabel = ''
+
+    def extract_rules_from_file(self, sFileLabel, dSuppression):
+        self.sFileLabel = sFileLabel
+        return self.extract_rules(dSuppression)
 
     def extract_rules(self, dSuppression):
         if not is_mapping(dSuppression):
-            self.lErrors.append('suppression file must contain a mapping with a "suppress" key')
+            self.add_error([], 'suppression file must contain a mapping with a "suppress" key')
             return []
         if not has_suppress_section(dSuppression):
             return []
@@ -129,7 +152,7 @@ class SuppressionRuleExtractor():
         for iIndex, dSup in enumerate(lRules):
             lRulePath = add_index_to_path(lPath, iIndex)
             if self.validate_rule(sId, dSup, lRulePath):
-                lReturn.append(create_suppression_rule(sId, dSup))
+                lReturn.append(self.create_rule(sId, dSup))
         return lReturn
 
     def validate_rule(self, sId, dSup, lPath):
@@ -220,7 +243,7 @@ class SuppressionRuleExtractor():
     def validate_rule_is_unique(self, sId, dSup, lPath):
         tRuleKey = (str(sId), str(dSup['msg']))
         if not self.has_seen_rule(tRuleKey):
-            self.dRuleLocations[tRuleKey] = format_path(lPath)
+            self.dRuleLocations[tRuleKey] = self.format_location(lPath)
             return True
         self.add_error(lPath, 'duplicate of the rule at ' + self.dRuleLocations[tRuleKey] + ' (same warning id and msg)')
         return False
@@ -229,7 +252,39 @@ class SuppressionRuleExtractor():
         return tRuleKey in self.dRuleLocations
 
     def add_error(self, lPath, sMessage):
-        self.lErrors.append(format_path(lPath) + ': ' + sMessage)
+        lParts = self.build_location_parts(lPath)
+        lParts.append(sMessage)
+        self.lErrors.append(': '.join(lParts))
+
+    def format_location(self, lPath):
+        lParts = self.build_location_parts(lPath)
+        return ': '.join(lParts)
+
+    def build_location_parts(self, lPath):
+        '''
+        Builds the parts describing where in the suppression files a problem was found.
+
+        Parameters:
+
+            lPath : (list of strings) keys leading to the problem
+
+        Returns: (list of strings) the file label, when there is one, and the path, when there is one
+        '''
+        lReturn = []
+        if self.has_file_label():
+            lReturn.append(self.sFileLabel)
+        if has_path(lPath):
+            lReturn.append(format_path(lPath))
+
+        return lReturn
+
+    def has_file_label(self):
+        return self.sFileLabel != ''
+
+    def create_rule(self, sId, dSup):
+        oSupRule = create_suppression_rule(sId, dSup)
+        oSupRule.suppression_file = self.sFileLabel
+        return oSupRule
 
 
 def raise_if_suppression_file_has_errors(lErrors):
@@ -270,6 +325,20 @@ def create_suppression_rule(sId, dSup):
     update_suppression_investigate(oSupRule, dSup)
     update_suppression_options(oSupRule, dSup)
     return oSupRule
+
+
+def choose_file_label(sFileName, lFileNames):
+    if not has_several_files(lFileNames):
+        return ''
+    return sFileName
+
+
+def has_several_files(lFileNames):
+    return len(lFileNames) > 1
+
+
+def has_path(lPath):
+    return len(lPath) > 0
 
 
 def format_path(lPath):

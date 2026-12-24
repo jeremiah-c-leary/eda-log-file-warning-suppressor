@@ -151,6 +151,37 @@ The following table includes all avialable options:
 +-------------------------------+---------------------------------------------------------------+
 
 
+Using Several Suppression Files
+-------------------------------
+
+Reusable IP often generates its own warnings.
+The suppression file for those warnings can be kept with the IP, so every design which uses the IP pulls in its suppressions instead of reviewing the same warnings again.
+
+Give each suppression file on the command line, after the log file:
+
+.. code-block:: bash
+
+   $ elfws report synth.log ip/uart/elfws.yaml project.yaml report.rpt
+
+The rules from every file are combined and checked against the log file:
+
+* An unused rule is a failure, whichever file it came from.
+* Two rules with the same warning id and **msg** are duplicates, even when they are in different files.
+* Errors, the report and the JUnit file name the file each rule came from.
+  With a single suppression file, the file name is left out.
+
+A rule only knows the warning id and **msg**, not which part of the design a warning came from.
+A loosely written IP rule can therefore also suppress the same kind of warning from the design itself.
+Write IP rules against the IP's module or instance names:
+
+.. code-block:: yaml
+
+   suppress:
+     rules:
+       Synth 8-3331:
+         - msg: design uart_core has unconnected port (DCD|RI)
+           comment: The modem control inputs are not used by the UART.
+
 Checking Suppression Files
 --------------------------
 
@@ -166,6 +197,6 @@ Every problem is reported with its location in the file, and ELFWS exits with ex
 * **investigate** must be *True* or *False*.
 * **options** must be a list of the options described above.
 * The warning id and **msg** must be valid regular expressions.
-* Two rules with the same warning id and **msg** are duplicates, which is an error.
+* Two rules with the same warning id and **msg** are duplicates, which is an error, even when they are in different suppression files.
 
-Use the **check-rules** subcommand to check a suppression file without a log file.
+Use the **check-rules** subcommand to check one or more suppression files without a log file.

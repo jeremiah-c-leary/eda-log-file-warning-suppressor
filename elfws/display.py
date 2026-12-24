@@ -27,7 +27,7 @@ def print_results(oResults):
 
 def build_results_lines(oResults):
     lReturn = []
-    lReturn.extend(build_header(oResults.sLogFileName, oResults.sSuppressionFileName))
+    lReturn.extend(build_header(oResults.sLogFileName, oResults.lSuppressionFileNames))
     lUnsuppressedWarnings = oResults.oWarnList.get_unsuppressed_warnings()
     lReturn.extend(build_warning_table(lUnsuppressedWarnings))
     lReturn.extend(build_report_summary_section(oResults))
@@ -39,7 +39,7 @@ def print_lines(lLines):
         print(sLine)
 
 
-def build_header(sLogFileName, sSuppressionFileName):
+def build_header(sLogFileName, lSuppressionFileNames):
     '''
     Creates the header which will be displayed to the screen.
 
@@ -47,7 +47,7 @@ def build_header(sLogFileName, sSuppressionFileName):
 
       sLogFileName : (string)
 
-      sSuppressionFileName : (string)
+      lSuppressionFileNames : (list of strings)
 
     Returns: (list of strings)
     '''
@@ -56,9 +56,18 @@ def build_header(sLogFileName, sSuppressionFileName):
     lReturn.append('ELFWS version         : ' + version.version)
     lReturn.append('Date                  : ' + str(datetime.now()))
     lReturn.append('Log file              : ' + sLogFileName)
-    lReturn.append('Suppression Rule File : ' + sSuppressionFileName)
+    lReturn.extend(build_suppression_file_names_lines(lSuppressionFileNames))
     lReturn.append('')
 
+    return lReturn
+
+
+def build_suppression_file_names_lines(lSuppressionFileNames):
+    lReturn = []
+    sLabel = 'Suppression Rule File : '
+    for sFileName in lSuppressionFileNames:
+        lReturn.append(sLabel + sFileName)
+        sLabel = ' '*len(sLabel)
     return lReturn
 
 
@@ -114,6 +123,7 @@ def build_suppressed_warning_header(oSuppression, iIndent=0):
     sIndent = ' '*iIndent
     lReturn = []
     lReturn.append(sIndent + '~'*(REPORT_WIDTH - iIndent))
+    lReturn.extend(build_suppression_file_lines(oSuppression, sIndent + 'Suppression File    : '))
     lReturn.append(sIndent + 'Suppression Author  : ' + oSuppression.get_author())
     lReturn.append(sIndent + 'Suppression Comment : ' + oSuppression.get_comment())
     lReturn.extend(build_ticket_lines(oSuppression, sIndent + 'Suppression Ticket  : '))
@@ -195,6 +205,7 @@ def build_suppression_item(oSuppression, iIndent=0):
     '''
     sIndent = ' '*iIndent
     lReturn = []
+    lReturn.extend(build_suppression_file_lines(oSuppression, sIndent + 'File       : '))
     lReturn.append(sIndent + 'Warning ID : ' + oSuppression.get_warning_id())
     lReturn.append(sIndent + 'Author     : ' + oSuppression.get_author())
     lReturn.append(sIndent + 'Rule       : .*' + oSuppression.get_message() + '.*')
@@ -203,6 +214,12 @@ def build_suppression_item(oSuppression, iIndent=0):
     lReturn.append('')
 
     return lReturn
+
+
+def build_suppression_file_lines(oSuppression, sLabel):
+    if not oSuppression.has_suppression_file():
+        return []
+    return [sLabel + oSuppression.get_suppression_file()]
 
 
 def build_ticket_lines(oSuppression, sLabel):
@@ -373,22 +390,30 @@ def describe_count(iCount, sSingular, sPlural):
     return [str(iCount) + ' ' + sPlural]
 
 
-def build_check_rules_lines(sSuppressionFileName, oSupList):
+def build_check_rules_lines(lSuppressionFileNames, oSupList):
     '''
     Creates the output of the check-rules subcommand for a valid suppression file.
 
     Parameters:
 
-      sSuppressionFileName : (string)
+      lSuppressionFileNames : (list of strings)
 
       oSupList : (suppression list object)
 
     Returns: (list of strings)
     '''
+    sFiles = describe_files_checked(lSuppressionFileNames)
     sRuleCount = describe_rule_count(oSupList.get_number_of_suppressions())
-    lReturn = ['ELFWS: ' + sSuppressionFileName + ' is valid: ' + sRuleCount + '.']
+    lReturn = ['ELFWS: ' + sFiles + ' valid: ' + sRuleCount + '.']
     lReturn.extend(build_rules_without_a_comment_note(oSupList.get_suppressions_without_a_comment()))
     return lReturn
+
+
+def describe_files_checked(lSuppressionFileNames):
+    sFileNames = ', '.join(lSuppressionFileNames)
+    if len(lSuppressionFileNames) == 1:
+        return sFileNames + ' is'
+    return sFileNames + ' are'
 
 
 def describe_rule_count(iCount):
@@ -402,5 +427,13 @@ def build_rules_without_a_comment_note(lSuppressions):
         return []
     lReturn = ['', 'Rules without a comment:']
     for oSuppression in lSuppressions:
-        lReturn.append('  ' + oSuppression.get_warning_id() + ' : ' + oSuppression.get_message())
+        sRule = describe_rule(oSuppression)
+        lReturn.append('  ' + sRule)
     return lReturn
+
+
+def describe_rule(oSuppression):
+    sRule = oSuppression.get_warning_id() + ' : ' + oSuppression.get_message()
+    if not oSuppression.has_suppression_file():
+        return sRule
+    return oSuppression.get_suppression_file() + ': ' + sRule

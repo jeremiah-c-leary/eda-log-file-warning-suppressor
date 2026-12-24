@@ -33,7 +33,8 @@ def extract_warnings_to_suppress(sLogFileName, sSuppressionFileName):
         oWarnList = log_file.read_warning_list(sLogFileName)
         return oWarnList.get_warnings()
 
-    oResults = suppression_results.apply_suppression_file(sLogFileName, sSuppressionFileName)
+    lSuppressionFileNames = [sSuppressionFileName]
+    oResults = suppression_results.apply_suppression_files(sLogFileName, lSuppressionFileNames)
     return oResults.oWarnList.get_unsuppressed_warnings()
 
 

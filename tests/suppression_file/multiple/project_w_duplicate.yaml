@@ -1,0 +1,4 @@
+suppress:
+  rules:
+    DEF1234:
+      - msg: This is a warning

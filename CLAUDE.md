@@ -122,5 +122,5 @@ The maintainer follows Uncle Bob's *Clean Code*. House rules:
   * SARIF, Markdown summary or JSON output;
   * baseline / diff mode.
 * **Planned for 2.0.0:**
-  * `--fail-on` (#56), rule validation (#58), multiple logs per run (#61) and rule metadata (#63);
+  * `--fail-on` (#56), rule validation (#58), multiple suppression files per log (#61) and rule metadata (#63);
   * the parser interface redesign (#59, #82). It changes the user parser API, so it waits for a major release.

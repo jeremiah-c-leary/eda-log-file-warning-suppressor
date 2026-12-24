@@ -35,3 +35,8 @@ class test_junit_format(unittest.TestCase):
         self.assertEqual('[A][jcl][port unused][why]', junit_results.build_unused_rule_text(oSup))
         oSup.ticket = 'ABC-123'
         self.assertEqual('[A][jcl][port unused][why][ABC-123]', junit_results.build_unused_rule_text(oSup))
+
+    def test_unused_rule_text_starts_with_suppression_file_when_set(self):
+        oSup = suppression.Suppression('A', 'port unused', 'jcl', 'why')
+        oSup.suppression_file = 'ip.yaml'
+        self.assertEqual('[ip.yaml][A][jcl][port unused][why]', junit_results.build_unused_rule_text(oSup))

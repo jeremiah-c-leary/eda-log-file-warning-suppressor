@@ -357,3 +357,44 @@ class test_arguments(unittest.TestCase):
         self.assertIn('  Ticket     : ABC-456', lReport)
         self.assertIn('[DEF1234][&lt;None&gt;][never matches][&lt;None&gt;][ABC-456]', '\n'.join(log_file.read_log_file(sXmlFile)))
 
+    @mock.patch('sys.argv', ['elfws', 'report', sWarningFile, 'tests/suppression_file/multiple/ip.yaml', 'tests/suppression_file/multiple/project.yaml', sReportFile, '--junit', sXmlFile])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_report_w_several_suppression_files(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 7)
+        lReport = log_file.read_log_file(sReportFile)
+        self.assertIn('Suppression Rule File : tests/suppression_file/multiple/ip.yaml', lReport)
+        self.assertIn('                        tests/suppression_file/multiple/project.yaml', lReport)
+        self.assertIn('  Suppression File    : tests/suppression_file/multiple/ip.yaml', lReport)
+        self.assertIn('  File       : tests/suppression_file/multiple/project.yaml', lReport)
+        sJUnit = '\n'.join(log_file.read_log_file(sXmlFile))
+        self.assertIn('[tests/suppression_file/multiple/project.yaml][NO_ID][&lt;None&gt;][never matches][Left over.]', sJUnit)
+
+    @mock.patch('sys.argv', ['elfws', 'suppress', sWarningFile, 'tests/suppression_file/multiple/ip.yaml', 'tests/suppression_file/multiple/project.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_suppress_w_several_suppression_files(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 7)
+        self.assertIn('Suppression Rule File : tests/suppression_file/multiple/ip.yaml\n                        tests/suppression_file/multiple/project.yaml\n', mock_stdout.getvalue())
+
+    @mock.patch('sys.argv', ['elfws', 'check-rules', 'tests/suppression_file/multiple/ip.yaml', 'tests/suppression_file/multiple/project.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_check_rules_w_several_files(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual('ELFWS: tests/suppression_file/multiple/ip.yaml, tests/suppression_file/multiple/project.yaml are valid: 3 rules.\n', mock_stdout.getvalue())
+
+    @mock.patch('sys.argv', ['elfws', 'check-rules', 'tests/suppression_file/multiple/ip.yaml', 'tests/suppression_file/multiple/project_w_duplicate.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_check_rules_w_duplicate_across_files(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 1)
+        self.assertIn('project_w_duplicate.yaml: suppress -> rules -> DEF1234[0]: duplicate of the rule at tests/suppression_file/multiple/ip.yaml', mock_stdout.getvalue())
