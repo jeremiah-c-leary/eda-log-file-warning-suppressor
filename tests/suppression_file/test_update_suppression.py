@@ -30,12 +30,10 @@ class test_update_suppression(unittest.TestCase):
         self.assertTrue(oSupRule.get_investigate())
         self.assertEqual(['opt'], oSupRule.options)
 
-    def test_keys_present_with_empty_values(self):
-        oSupRule = build_rule({'msg': 'msg', 'author': None, 'comment': None, 'investigate': None, 'options': None})
-        self.assertEqual(None, oSupRule.get_author())
-        self.assertEqual(None, oSupRule.get_comment())
-        self.assertFalse(oSupRule.get_investigate())
-        self.assertEqual([], oSupRule.options)
+    def test_numbers_are_stored_as_text(self):
+        oSupRule = build_rule({'msg': 'msg', 'author': 3, 'comment': 4.5})
+        self.assertEqual('3', oSupRule.get_author())
+        self.assertEqual('4.5', oSupRule.get_comment())
 
     def test_investigate_false_and_empty_options(self):
         oSupRule = build_rule({'msg': 'msg', 'investigate': False, 'options': []})
