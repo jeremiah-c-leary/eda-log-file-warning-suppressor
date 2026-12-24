@@ -116,6 +116,7 @@ def build_suppressed_warning_header(oSuppression, iIndent=0):
     lReturn.append(sIndent + '~'*(REPORT_WIDTH - iIndent))
     lReturn.append(sIndent + 'Suppression Author  : ' + oSuppression.get_author())
     lReturn.append(sIndent + 'Suppression Comment : ' + oSuppression.get_comment())
+    lReturn.extend(build_ticket_lines(oSuppression, sIndent + 'Suppression Ticket  : '))
     lReturn.append(sIndent + 'Suppression Rule    : ' + oSuppression.get_message())
     lReturn.append('')
 
@@ -198,9 +199,16 @@ def build_suppression_item(oSuppression, iIndent=0):
     lReturn.append(sIndent + 'Author     : ' + oSuppression.get_author())
     lReturn.append(sIndent + 'Rule       : .*' + oSuppression.get_message() + '.*')
     lReturn.append(sIndent + 'Comment    : ' + oSuppression.get_comment())
+    lReturn.extend(build_ticket_lines(oSuppression, sIndent + 'Ticket     : '))
     lReturn.append('')
 
     return lReturn
+
+
+def build_ticket_lines(oSuppression, sLabel):
+    if not oSuppression.has_ticket():
+        return []
+    return [sLabel + oSuppression.get_ticket()]
 
 
 def build_multiply_suppressed_warning_header(oWarning, iIndent=0):

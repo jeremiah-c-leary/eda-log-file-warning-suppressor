@@ -230,3 +230,15 @@ class test_functions(unittest.TestCase):
         oSupList.add_suppression(suppression.Suppression('B', 'port unused', 'elfws', suppression.COMMENT_PLACEHOLDER))
         lExpected = ['ELFWS: sup.yaml is valid: 2 rules.', '', 'Rules without a comment:', '  B : port unused']
         self.assertEqual(lExpected, display.build_check_rules_lines('sup.yaml', oSupList))
+
+    def test_ticket_lines_appear_only_when_rule_has_a_ticket(self):
+        oSuppression = suppression.Suppression('A', 'port unused', 'jcl', 'why')
+        self.assertNotIn('Suppression Ticket', '\n'.join(display.build_suppressed_warning_header(oSuppression)))
+        self.assertNotIn('Ticket', '\n'.join(display.build_suppression_item(oSuppression)))
+
+        oSuppression.ticket = 'ABC-123'
+        lHeader = display.build_suppressed_warning_header(oSuppression, 2)
+        self.assertEqual(['  Suppression Author  : jcl', '  Suppression Comment : why', '  Suppression Ticket  : ABC-123', '  Suppression Rule    : port unused'], lHeader[1:5])
+        lItem = display.build_suppression_item(oSuppression, 4)
+        self.assertEqual(['    Comment    : why', '    Ticket     : ABC-123'], lItem[3:5])
+
