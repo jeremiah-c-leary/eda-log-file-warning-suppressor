@@ -130,3 +130,16 @@ class testFunctions(unittest.TestCase):
         self.assertEqual(1, oWarningList.get_number_of_warnings())
         self.assertEqual('msg', oWarningList.warnings[0].get_message())
         self.assertEqual(2, oWarningList.warnings[0].get_linenumber())
+
+    def test_runme_log(self):
+        lRunmeLog = test_utils.read_file(os.path.join(os.path.dirname(__file__), 'runme.log'))
+        self.assertTrue(vivado.is_logfile(lRunmeLog))
+
+        lActual = []
+        for oWarning in vivado.extract_warnings(lRunmeLog).get_warnings():
+            lActual.append([oWarning.get_linenumber(), oWarning.get_id(), oWarning.get_message()])
+        self.assertEqual([
+            [25, 'Place 46-29', 'Timing had been disabled during Placer and, therefore, physical synthesis in Placer will be skipped.'],
+            [29, 'Timing 38-313', 'There are no user specified timing constraints. Timing constraints are needed for proper timing analysis.'],
+            [31, 'Power 33-232', 'No user defined clocks were found in the design! Power estimation will be inaccurate until this is corrected.'],
+        ], lActual)
