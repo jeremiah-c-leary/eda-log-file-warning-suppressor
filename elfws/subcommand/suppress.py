@@ -1,7 +1,6 @@
 
 from elfws import display
 from elfws import suppression_results
-from elfws.exit_code import ExitCode
 
 
 def suppress(oCommandLineArguments):
@@ -10,4 +9,4 @@ def suppress(oCommandLineArguments):
 
     display.print_results(oResults)
 
-    return ExitCode.SUCCESS
+    return suppression_results.choose_exit_code(oResults, oCommandLineArguments.exit_zero)

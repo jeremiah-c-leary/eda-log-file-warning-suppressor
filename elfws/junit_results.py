@@ -52,8 +52,7 @@ def build_junit_unsuppressed_testcase(oWarnList):
 
 def build_junit_unused_suppression_rule_testcase(oSupList):
     oTestcase = junit.TestCase('Unused Suppression Rules', str(0), 'failure')
-    lSuppressions = oSupList.get_suppressions_which_did_not_suppress_a_warning()
-    lSuppressions = remove_suppressions_per_options(lSuppressions)
+    lSuppressions = oSupList.get_unexpectedly_unused_suppressions()
     if len(lSuppressions) > 0:
         oFailure = junit.Failure('Failure')
         for oSup in lSuppressions:
@@ -80,11 +79,3 @@ def build_junit_warning_testcase(lWarnings, sTestCaseName):
 
 def construct_junit_warning_output(oWarning):
     return '[' + oWarning.get_id() + '][' + str(oWarning.get_linenumber()) + ']:' + oWarning.get_message()
-
-
-def remove_suppressions_per_options(lSuppressions):
-    lReturn = []
-    for oSuppression in lSuppressions:
-        if not oSuppression.has_option('suppress_in_json_if_unmatched'):
-            lReturn.append(oSuppression)
-    return lReturn

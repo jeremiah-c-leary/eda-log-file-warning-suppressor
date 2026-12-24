@@ -1,4 +1,3 @@
-
 from elfws import deprecation
 
 
@@ -20,6 +19,13 @@ class SuppressionList():
         lReturn = []
         for oSup in self.suppressions:
             if oSup.has_suppressed_a_warning() and not oSup.is_investigation_rule():
+                lReturn.append(oSup)
+        return lReturn
+
+    def get_unexpectedly_unused_suppressions(self):
+        lReturn = []
+        for oSup in self.get_suppressions_which_did_not_suppress_a_warning():
+            if not oSup.is_allowed_to_be_unused():
                 lReturn.append(oSup)
         return lReturn
 

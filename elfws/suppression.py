@@ -1,4 +1,3 @@
-
 from elfws import deprecation
 
 
@@ -39,6 +38,9 @@ class Suppression():
 
     def is_investigation_rule(self):
         return self.investigate
+
+    def is_allowed_to_be_unused(self):
+        return self.has_option('suppress_in_json_if_unmatched')
 
     def has_option(self, sOption):
         return sOption in self.options

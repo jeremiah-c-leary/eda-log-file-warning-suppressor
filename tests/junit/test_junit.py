@@ -27,7 +27,7 @@ class test_arguments(unittest.TestCase):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lExpected = log_file.read_log_file(os.path.join(os.path.dirname(__file__), 'junit_output.xml'))
         lActual = log_file.read_log_file(sXmlFile)

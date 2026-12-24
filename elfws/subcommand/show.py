@@ -2,7 +2,6 @@
 from elfws import display
 from elfws import junit_results
 from elfws import suppression_results
-from elfws.exit_code import ExitCode
 
 
 def show(oCommandLineArguments):
@@ -12,4 +11,4 @@ def show(oCommandLineArguments):
     display.print_results(oResults)
     junit_results.write_junit_file_if_requested(oCommandLineArguments.junit, oResults)
 
-    return ExitCode.SUCCESS
+    return suppression_results.choose_exit_code(oResults, oCommandLineArguments.exit_zero)

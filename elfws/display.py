@@ -336,3 +336,30 @@ def build_table_format_string(iIdLength, iIndent, sLineNumberType):
 
 def calculate_id_column_width(iIdLength):
     return max(MINIMUM_ID_COLUMN_WIDTH, iIdLength)
+
+
+def build_failure_summary(oResults, sReportFileName):
+    '''
+    Creates a one line description of the problems which make ELFWS exit with a failure.
+
+    Parameters:
+
+      oResults : (SuppressionResults object)
+
+      sReportFileName : (string)
+
+    Returns: (string)
+    '''
+    lProblems = []
+    lProblems.extend(describe_count(len(oResults.oWarnList.get_unsuppressed_warnings()), 'unsuppressed warning', 'unsuppressed warnings'))
+    lProblems.extend(describe_count(len(oResults.oWarnList.get_warnings_suppressed_by_multiple_rules()), 'warning suppressed by multiple rules', 'warnings suppressed by multiple rules'))
+    lProblems.extend(describe_count(len(oResults.oSupList.get_unexpectedly_unused_suppressions()), 'unused suppression rule', 'unused suppression rules'))
+    return 'ELFWS: ' + ', '.join(lProblems) + '. See ' + sReportFileName
+
+
+def describe_count(iCount, sSingular, sPlural):
+    if iCount == 0:
+        return []
+    if iCount == 1:
+        return ['1 ' + sSingular]
+    return [str(iCount) + ' ' + sPlural]

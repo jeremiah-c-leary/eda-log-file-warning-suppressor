@@ -207,3 +207,13 @@ class test_functions(unittest.TestCase):
         display.print_lines(['first', 'second'])
 
         mock_stdout.write.assert_has_calls([mock.call('first'), mock.call('\n'), mock.call('second'), mock.call('\n')])
+
+    def test_build_failure_summary(self):
+        oResults = suppression_results.apply_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml')
+        sExpected = 'ELFWS: 1 unsuppressed warning, 3 warnings suppressed by multiple rules, 1 unused suppression rule. See report.rpt'
+        self.assertEqual(sExpected, display.build_failure_summary(oResults, 'report.rpt'))
+
+    def test_describe_count(self):
+        self.assertEqual([], display.describe_count(0, 'rule', 'rules'))
+        self.assertEqual(['1 rule'], display.describe_count(1, 'rule', 'rules'))
+        self.assertEqual(['2 rules'], display.describe_count(2, 'rule', 'rules'))
