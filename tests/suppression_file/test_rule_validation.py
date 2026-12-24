@@ -84,7 +84,7 @@ class test_rule_validation(unittest.TestCase):
         self.assertEqual(1, oContext.exception.iExitCode)
 
     def test_unknown_key(self):
-        self.assert_raises_errors(build({'A': [{'msg': 'x', 'coment': 'typo'}]}), ["A[0]: unknown key 'coment' (allowed keys: author, comment, investigate, msg, options)"])
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'coment': 'typo'}]}), ["A[0]: unknown key 'coment' (allowed keys: author, comment, investigate, msg, options, ticket)"])
 
     def test_all_known_keys_are_accepted(self):
         dRule = {'msg': 'x', 'author': 'jcl', 'comment': 'why', 'investigate': True, 'options': ['suppress_in_json_if_unmatched']}
@@ -134,3 +134,10 @@ class test_rule_validation(unittest.TestCase):
     def test_same_msg_for_different_warning_ids_is_not_a_duplicate(self):
         oSupList = suppression_file.create_suppression_list(build({'A': [{'msg': 'x'}], 'B': [{'msg': 'x'}]}))
         self.assertEqual(2, oSupList.get_number_of_suppressions())
+
+    def test_ticket_must_be_text(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'ticket': False}]}), ['A[0]: ticket must be text, found False'])
+
+    def test_ticket_is_accepted(self):
+        oSupList = suppression_file.create_suppression_list(build({'A': [{'msg': 'x', 'ticket': 'ABC-123'}], 'B': [{'msg': 'y', 'ticket': 42}]}))
+        self.assertEqual(['ABC-123', '42'], [oSup.get_ticket() for oSup in oSupList.get_suppressions()])

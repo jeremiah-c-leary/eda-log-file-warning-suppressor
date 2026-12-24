@@ -4,6 +4,8 @@ import unittest
 from unittest import mock
 
 from elfws import junit
+from elfws import junit_results
+from elfws import suppression
 
 
 class test_junit_format(unittest.TestCase):
@@ -27,3 +29,9 @@ class test_junit_format(unittest.TestCase):
         self.assertIn('hostname="host&lt;&amp;&gt;&quot;"', sXml)
         self.assertIn('<testcase name="case &quot;c&quot;" time="0" classname="class &lt;d&gt;">', sXml)
         self.assertIn('<failure type="type &apos;e&apos;">', sXml)
+
+    def test_unused_rule_text_includes_ticket_only_when_set(self):
+        oSup = suppression.Suppression('A', 'port unused', 'jcl', 'why')
+        self.assertEqual('[A][jcl][port unused][why]', junit_results.build_unused_rule_text(oSup))
+        oSup.ticket = 'ABC-123'
+        self.assertEqual('[A][jcl][port unused][why][ABC-123]', junit_results.build_unused_rule_text(oSup))

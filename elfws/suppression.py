@@ -14,6 +14,7 @@ class Suppression():
         self.message = message
         self.author = author
         self.comment = comment
+        self.ticket = ''
         self.investigate = False
         self.suppressed_warnings = []
         self.options = []
@@ -50,6 +51,12 @@ class Suppression():
 
     def has_comment(self):
         return self.comment not in [NOT_SPECIFIED, COMMENT_PLACEHOLDER]
+
+    def get_ticket(self):
+        return self.ticket
+
+    def has_ticket(self):
+        return self.ticket != ''
 
     def has_option(self, sOption):
         return sOption in self.options

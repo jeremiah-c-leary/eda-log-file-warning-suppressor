@@ -11,6 +11,7 @@ The suppression rules are a YAML formatted file with the following basic form:
          - msg: Port I_CLK_A not used
            comment: This port is not used in this design.
            author: jcleary
+           ticket: ABC-123
          - msg: Port I_DATA_A not used'
            comment: This port is not used in this design.
            author: jcleary
@@ -63,6 +64,10 @@ Each suppression rule will have the following fields available:
 |                    |          | suppressed.                                     |   
 +--------------------+----------+-------------------------------------------------+
 | author             |   No     | Document who created the suppression.           |
++--------------------+----------+-------------------------------------------------+
+| ticket             |   No     | The issue or review which justifies the         |
+|                    |          | suppression, e.g. ABC-123.  Shown in the report |
+|                    |          | and the JUnit file.                             |
 +--------------------+----------+-------------------------------------------------+
 | investigate        |   No     | Boolean(True/False) indicating the warnings the |
 |                    |          | rule suppresses need further analysis.          |
@@ -152,10 +157,10 @@ Checking Suppression Files
 ELFWS checks a suppression file every time it reads one.
 Every problem is reported with its location in the file, and ELFWS exits with exit code 1.
 
-* Only the fields **msg**, **author**, **comment**, **investigate** and **options** are allowed.
+* Only the fields **msg**, **author**, **comment**, **ticket**, **investigate** and **options** are allowed.
   A misspelled field, such as **coment**, is an error.
 * **msg** is required.
-* **msg**, **author** and **comment** must be text.
+* **msg**, **author**, **comment** and **ticket** must be text.
   Numbers are accepted.
   The words *true*, *false*, *yes* and *no* are not: YAML reads them as true or false, so put them in quotes to use them as text.
 * **investigate** must be *True* or *False*.

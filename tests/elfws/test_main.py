@@ -342,3 +342,18 @@ class test_arguments(unittest.TestCase):
         self.assertIn('  Suppression Author  : 3', lReport)
         self.assertIn('  Suppression Comment : 42', lReport)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_report_w_ticket(self, mock_stdout):
+        with tempfile.TemporaryDirectory() as sDir:
+            sSuppressionFile = os.path.join(sDir, 'ticket.yaml')
+            with open(sSuppressionFile, 'w') as oFile:
+                oFile.write('suppress:\n  rules:\n    DEF1234:\n      - msg: This is a warning\n        ticket: ABC-123\n      - msg: never matches\n        ticket: ABC-456\n')
+            with mock.patch('sys.argv', ['elfws', 'report', sWarningFile, sSuppressionFile, sReportFile, '--junit', sXmlFile]):
+                with self.assertRaises(SystemExit):
+                    __main__.main()
+
+        lReport = log_file.read_log_file(sReportFile)
+        self.assertIn('  Suppression Ticket  : ABC-123', lReport)
+        self.assertIn('  Ticket     : ABC-456', lReport)
+        self.assertIn('[DEF1234][&lt;None&gt;][never matches][&lt;None&gt;][ABC-456]', '\n'.join(log_file.read_log_file(sXmlFile)))
+

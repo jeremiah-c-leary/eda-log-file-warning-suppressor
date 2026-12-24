@@ -6,7 +6,7 @@ from elfws import suppression
 from elfws import suppression_list
 from elfws.exit_code import ExitCode
 
-ALLOWED_RULE_KEYS = ['author', 'comment', 'investigate', 'msg', 'options']
+ALLOWED_RULE_KEYS = ['author', 'comment', 'investigate', 'msg', 'options', 'ticket']
 
 
 def read_suppression_list(sFileName):
@@ -167,6 +167,7 @@ class SuppressionRuleExtractor():
         lValid.append(self.validate_text_value(dSup, 'msg', lPath))
         lValid.append(self.validate_text_value(dSup, 'author', lPath))
         lValid.append(self.validate_text_value(dSup, 'comment', lPath))
+        lValid.append(self.validate_text_value(dSup, 'ticket', lPath))
         lValid.append(self.validate_investigate_value(dSup, lPath))
         lValid.append(self.validate_options_value(dSup, lPath))
         return all(lValid)
@@ -265,6 +266,7 @@ def create_suppression_rule(sId, dSup):
     oSupRule = suppression.Suppression(str(sId), str(dSup['msg']))
     update_suppression_author(oSupRule, dSup)
     update_suppression_comment(oSupRule, dSup)
+    update_suppression_ticket(oSupRule, dSup)
     update_suppression_investigate(oSupRule, dSup)
     update_suppression_options(oSupRule, dSup)
     return oSupRule
@@ -310,6 +312,11 @@ def update_suppression_author(oSupRule, dSup):
 def update_suppression_comment(oSupRule, dSup):
     oComment = dSup.get('comment', suppression.NOT_SPECIFIED)
     oSupRule.comment = str(oComment)
+
+
+def update_suppression_ticket(oSupRule, dSup):
+    oTicket = dSup.get('ticket', '')
+    oSupRule.ticket = str(oTicket)
 
 
 def update_suppression_investigate(oSupRule, dSup):

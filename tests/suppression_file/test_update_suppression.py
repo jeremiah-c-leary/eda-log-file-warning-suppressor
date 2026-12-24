@@ -9,6 +9,7 @@ def build_rule(dSup):
     oSupRule = suppression.Suppression('ID', 'msg')
     suppression_file.update_suppression_author(oSupRule, dSup)
     suppression_file.update_suppression_comment(oSupRule, dSup)
+    suppression_file.update_suppression_ticket(oSupRule, dSup)
     suppression_file.update_suppression_investigate(oSupRule, dSup)
     suppression_file.update_suppression_options(oSupRule, dSup)
     return oSupRule
@@ -39,3 +40,14 @@ class test_update_suppression(unittest.TestCase):
         oSupRule = build_rule({'msg': 'msg', 'investigate': False, 'options': []})
         self.assertFalse(oSupRule.get_investigate())
         self.assertEqual([], oSupRule.options)
+
+    def test_ticket_defaults_to_no_ticket(self):
+        oSupRule = build_rule({'msg': 'msg'})
+        self.assertEqual('', oSupRule.get_ticket())
+        self.assertFalse(oSupRule.has_ticket())
+
+    def test_ticket_is_stored_as_text(self):
+        oSupRule = build_rule({'msg': 'msg', 'ticket': 42})
+        self.assertEqual('42', oSupRule.get_ticket())
+        self.assertTrue(oSupRule.has_ticket())
+

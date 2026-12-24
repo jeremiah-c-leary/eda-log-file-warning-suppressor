@@ -56,10 +56,16 @@ def build_junit_unused_suppression_rule_testcase(oSupList):
     if len(lSuppressions) > 0:
         oFailure = junit.Failure('Failure')
         for oSup in lSuppressions:
-            sOutput = '[' + ']['.join([oSup.get_warning_id(), str(oSup.get_author()), oSup.get_message(), oSup.get_comment()]) + ']'
-            oFailure.add_text(sOutput)
+            oFailure.add_text(build_unused_rule_text(oSup))
         oTestcase.add_failure(oFailure)
     return oTestcase
+
+
+def build_unused_rule_text(oSup):
+    lFields = [oSup.get_warning_id(), oSup.get_author(), oSup.get_message(), oSup.get_comment()]
+    if oSup.has_ticket():
+        lFields.append(oSup.get_ticket())
+    return '[' + ']['.join(lFields) + ']'
 
 
 def build_junit_multiply_suppressed_warnings_testcase(oWarnList):
