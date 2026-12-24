@@ -106,14 +106,17 @@ ELFWS can be invoked using **elfws** at the command line prompt:
 .. code-block:: bash
 
    $ elfws
-   usage: elfws [-h] {check-rules,create,report,show,suppress,version} ...
+   usage: elfws [-h]
+                {check-rules,create,list-parsers,report,show,suppress,version}
+                ...
 
    Suppresses Warnings in logfiles.
 
    positional arguments:
-     {check-rules,create,report,show,suppress,version}
+     {check-rules,create,list-parsers,report,show,suppress,version}
        check-rules         Check a suppression file for errors
        create              Create suppression file
+       list-parsers        List the built-in parsers
        report              Generate an audit report
        show                Show warnings in logfiles
        suppress            Suppresses warnings in logfiles
@@ -122,15 +125,15 @@ ELFWS can be invoked using **elfws** at the command line prompt:
    options:
      -h, --help            show this help message and exit
 
-ELFWS has six subcommands:  check-rules, create, report, show, suppress and version.
+ELFWS has seven subcommands:  check-rules, create, list-parsers, report, show, suppress and version.
 
 The create, report, show and suppress subcommands read a log file, and need the **--parser** option to say which parser reads it.
-Give either the name of a built-in parser, such as *xilinx/vivado*, or the path to a parser file of your own (see Adding Vendor Tools and User Tool Files in the documentation).
+Give either the name of a built-in parser, such as *amd/vivado/base/runme* (see list-parsers), or the path to a parser file of your own (see Adding Vendor Tools and User Tool Files in the documentation).
 ELFWS checks that the parser recognizes the log file, and exits with exit code 2 if it does not.
 
 .. code-block:: bash
 
-   $ elfws report --parser xilinx/vivado synth.log project.yaml report.rpt
+   $ elfws report --parser amd/vivado/base/runme runme.log project.yaml report.rpt
 
 check-rules
 -----------
@@ -183,9 +186,31 @@ The arguments for the subcommand can be listed using the *-h* option:
    options:
      -h, --help            show this help message and exit
      --parser PARSER       Parser for the log file: a built-in parser name, such
-                           as xilinx/vivado, or the path to a parser file
+                           as amd/vivado/base/runme, or the path to a parser file
      --suppression_file SUPPRESSION_FILE
                            Existing suppression file to filter out existing
+
+list-parsers
+------------
+
+Use the list-parsers subcommand to list the names of the built-in parsers, for use with the **--parser** option.
+
+Each name is made of the vendor, the tool, the parser version and the kind of file the parser reads.
+The parser version *base* is the format each parser was originally written for.
+When a tool changes its format, a new version is added alongside it, and existing versions are kept.
+
+.. code-block:: bash
+
+   $ elfws list-parsers
+
+   amd/vivado/base/methodology
+   amd/vivado/base/runme
+   microchip/designer/base/log
+   siemens/precision/base/log
+   siemens/questa_cdc/base/cdc_detail
+   siemens/questa_cdc/base/cdc_run
+   siemens/questa_lint/base/lint_run
+   synopsys/synplify_pro/base/srr
 
 report
 ------
@@ -227,7 +252,7 @@ The arguments for the subcommand can be listed using the *-h* option:
    options:
      -h, --help        show this help message and exit
      --parser PARSER   Parser for the log file: a built-in parser name, such as
-                       xilinx/vivado, or the path to a parser file
+                       amd/vivado/base/runme, or the path to a parser file
      --junit JUNIT     Generate JUnit XML file JUNIT
      --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
                        suppressed warnings or unused suppression rules are found
@@ -256,7 +281,7 @@ The arguments for the subcommand can be listed using the *-h* option:
    options:
      -h, --help       show this help message and exit
      --parser PARSER  Parser for the log file: a built-in parser name, such as
-                      xilinx/vivado, or the path to a parser file
+                      amd/vivado/base/runme, or the path to a parser file
      --junit JUNIT    Generate JUnit XML file JUNIT
      --exit-zero      Exit with 0 even when unsuppressed warnings, multiply
                       suppressed warnings or unused suppression rules are found
@@ -290,7 +315,7 @@ The arguments for the subcommand can be listed using the *-h* option:
    options:
      -h, --help        show this help message and exit
      --parser PARSER   Parser for the log file: a built-in parser name, such as
-                       xilinx/vivado, or the path to a parser file
+                       amd/vivado/base/runme, or the path to a parser file
      --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
                        suppressed warnings or unused suppression rules are found
 

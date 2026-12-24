@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from elfws.vendor.xilinx import vivado_methodology
+from elfws.vendor.amd.vivado.base import methodology as vivado_methodology
 from tests import test_utils
 
 lLogFile = test_utils.read_file(os.path.join(os.path.dirname(__file__), 'warning_messages.rpt'))
@@ -128,7 +128,7 @@ class testFunctions(unittest.TestCase):
         self.assertFalse(vivado_methodology.is_logfile(lLogFile))
 
     def test_vendor(self):
-        self.assertEqual(['Xilinx'], vivado_methodology.get_vendor())
+        self.assertEqual(['AMD', 'Xilinx'], vivado_methodology.get_vendor())
 
     def test_tool_name(self):
         self.assertEqual('vivado', vivado_methodology.get_tool_name())

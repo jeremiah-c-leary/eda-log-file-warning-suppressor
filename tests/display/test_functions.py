@@ -50,7 +50,7 @@ class test_functions(unittest.TestCase):
 
         lLogFile = log_file.read_log_file('tests/vendor/microsemi/designer/warning_messages.log')
 
-        mTool = parser_loader.load_parser('microsemi/designer')
+        mTool = parser_loader.load_parser('microchip/designer/base/log')
         oWarnList = mTool.extract_warnings(lLogFile)
         lWarnList = oWarnList.get_warnings()
 
@@ -183,7 +183,7 @@ class test_functions(unittest.TestCase):
         lExpected.append('')
         lExpected.append('='*80)
 
-        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microchip/designer/base/log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
 
         lActual = display.build_report_summary_section(oResults)
 
@@ -199,7 +199,7 @@ class test_functions(unittest.TestCase):
     @mock.patch('elfws.display.datetime')
     def test_build_results_lines(self, mock_datetime):
         mock_datetime.now.return_value = 'Some Date'
-        oResults = suppression_results.create_results_without_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer')
+        oResults = suppression_results.create_results_without_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'microchip/designer/base/log')
 
         lExpected = log_file.read_log_file('tests/elfws/show_output.txt')
 
@@ -212,7 +212,7 @@ class test_functions(unittest.TestCase):
         mock_stdout.write.assert_has_calls([mock.call('first'), mock.call('\n'), mock.call('second'), mock.call('\n')])
 
     def test_build_failure_summary(self):
-        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microsemi/designer', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', 'microchip/designer/base/log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
         sExpected = 'ELFWS: 1 unsuppressed warning, 3 warnings suppressed by multiple rules, 1 unused suppression rule. See report.rpt'
         self.assertEqual(sExpected, display.build_failure_summary(oResults, 'report.rpt'))
 

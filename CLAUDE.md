@@ -66,7 +66,7 @@ Issues closed without being implemented go under *Retired Issues*. Changes users
 | `display.py`, `junit_results.py`, `junit.py`, `output_file.py` | Screen and report text, JUnit, and writing files. |
 | `warning.py`, `warning_list.py`, `suppression.py`, `suppression_list.py` | Core data classes. |
 | `error.py`, `exit_code.py` | `ElfwsError(sMessage, iExitCode)` and the `ExitCode` enum (values are a public interface: do not renumber). |
-| `vendor/<vendor>/<tool>.py` | One parser per tool. |
+| `vendor/<vendor>/<tool>/<version>/<artifact>.py` | One parser per kind of file; versions start at `base`. |
 
 Library code raises `ElfwsError`; only `main()` prints the error and exits.
 
@@ -98,8 +98,9 @@ The maintainer follows Uncle Bob's *Clean Code*. House rules:
 ## Parsers
 
 * **Each vendor parser is self-contained.** Vendors change their log formats independently, so parsers share no parsing logic across vendors, even when the code looks similar. Users also copy parsers as templates for their own.
-  * Allowed to share: format-free primitives (`vendor/utils.do_lines_start_with_sequence`), user-facing contracts (`vendor/utils.NO_ID`), and helpers for the same tool's format (`vendor/mentor_graphics/utils.py`, used by both Questa CDC parsers).
+  * Allowed to share: format-free primitives (`vendor/utils.do_lines_start_with_sequence`), user-facing contracts (`vendor/utils.NO_ID`), and helpers for the same tool's format, kept in that version's directory and imported relatively (`vendor/siemens/questa_cdc/base/utils.py`, used by both Questa CDC parsers).
 * **Public parser API,** kept at the top of each parser: `get_vendor()`, `get_tool_name()`, `is_logfile(lFile)`, `extract_warnings(lFile)`. User-defined parsers depend on it. Only `is_logfile` and `extract_warnings` are required.
+* **Parser versions are complete and permanent.** When a format changes, copy the whole latest version directory to `v<release>` (e.g. `v2026_3`) and change the parser there. Never edit or delete a released version.
 * **The user names the parser** with `--parser`; ELFWS never guesses. `is_logfile` is a check that the file is the parser's kind of artifact, never the tool version.
 * **Renaming anything user parsers use** goes through `elfws/deprecation.py`, which keeps the old name working with a `DeprecationWarning`. Internal helpers are renamed outright.
 * `tests/user_defined_tools/` stands in for a *user's* parser and is intentionally old-style. Do not refactor it.

@@ -5,7 +5,7 @@ LAST_HEADER_LINE_INDEX = 10
 
 
 def get_vendor():
-    return ['Mentor Graphics']
+    return ['Siemens', 'Mentor Graphics']
 
 
 def get_tool_name():

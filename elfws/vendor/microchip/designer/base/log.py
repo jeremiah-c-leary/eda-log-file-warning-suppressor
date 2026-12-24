@@ -1,22 +1,22 @@
+
 from elfws import warning
 from elfws import warning_list
+from elfws.vendor import utils as vendor_utils
 
-LAST_HEADER_LINE_INDEX = 200
+LAST_HEADER_LINE_INDEX = 10
 
 
 def get_vendor():
-    return ['Xilinx']
+    return ['Microchip', 'Microsemi', 'Actel']
 
 
 def get_tool_name():
-    return 'vivado'
+    return 'designer'
 
 
 def is_logfile(lFile):
     for iLineNumber, sLine in enumerate(lFile):
-        if sLine.startswith('****** Vivado'):
-            return True
-        if sLine.startswith('# Vivado '):
+        if sLine.startswith('Microsemi Libero Software'):
             return True
         if iLineNumber == LAST_HEADER_LINE_INDEX:
             return False
@@ -35,7 +35,7 @@ def extract_warnings(lFile):
 
 
 def is_warning_start(sLine):
-    return sLine.startswith('WARNING:') or sLine.startswith('CRITICAL WARNING')
+    return sLine.startswith('Warning:')
 
 
 def collect_continuation_lines(lFile, iStartIndex):
@@ -59,8 +59,24 @@ def build_warning(sFirstLine, lContinuationLines, iLineNumber):
 
 
 def extract_id_and_message(sLine):
-    iOpenBracketIndex = sLine.find('[')
-    iCloseBracketIndex = sLine.find(']', iOpenBracketIndex+1)
-    sID = sLine[iOpenBracketIndex+1:iCloseBracketIndex].strip()
-    sMessage = sLine[iCloseBracketIndex+1:].strip()
-    return sID, sMessage
+    sText = extract_text_after_keyword(sLine)
+    if not has_id_separator(sText):
+        return vendor_utils.NO_ID, sText.strip()
+
+    sId, sMessage = sText.split(':', 1)
+    if contains_spaces(sId.strip()):
+        return vendor_utils.NO_ID, sText.strip()
+
+    return sId.strip(), sMessage.strip()
+
+
+def extract_text_after_keyword(sLine):
+    return sLine.split(':', 1)[1]
+
+
+def has_id_separator(sText):
+    return ':' in sText
+
+
+def contains_spaces(sText):
+    return ' ' in sText

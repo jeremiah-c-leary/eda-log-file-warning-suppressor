@@ -1,6 +1,8 @@
 cdc_detail.rpt
 ==============
 
+Use it with :code:`--parser siemens/questa_cdc/base/cdc_detail`.
+
 The cdc_detail.rpt file provides the most items to be checked.
 
 Section 1 : Clock Information

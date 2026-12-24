@@ -1,6 +1,8 @@
 Designer
 ~~~~~~~~
 
+Use it with :code:`--parser microchip/designer/base/log`.
+
 Designer has two different warning formats:  those with ID's and those without.
 Warning messages can also span multiple lines.
 

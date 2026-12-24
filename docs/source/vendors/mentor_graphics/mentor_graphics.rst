@@ -1,5 +1,5 @@
-Mentor Graphics
----------------
+Siemens (formerly Mentor Graphics)
+----------------------------------
 
 .. toctree::
    :maxdepth: 2

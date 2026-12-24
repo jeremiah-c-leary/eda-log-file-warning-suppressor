@@ -1,6 +1,8 @@
 cdc_run.log
 ===========
 
+Use it with :code:`--parser siemens/questa_cdc/base/cdc_run`.
+
 The cdc_run.log file reports violations, cautions, and evaluations in addition to run time errors and warnings.
 
 CDC Results

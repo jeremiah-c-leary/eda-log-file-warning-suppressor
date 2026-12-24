@@ -1,6 +1,8 @@
 Precision
 ~~~~~~~~~
 
+Use it with :code:`--parser siemens/precision/base/log`.
+
 Precision has two warning formats:  those with IDs and those without.
 
 Warnings With IDs

@@ -15,6 +15,14 @@ def get_argparse_options_heading():
     return 'options:\n'
 
 
+def get_top_level_usage():
+    sUsage = 'usage: elfws [-h]\n'
+    sUsage += '             {check-rules,create,list-parsers,report,show,suppress,version}'
+    if sys.version_info < (3, 13):
+        return sUsage + '\n             ...\n'
+    return sUsage + ' ...\n'
+
+
 class testCmdLineArgsModule(unittest.TestCase):
 
     @mock.patch('sys.stdout')
@@ -25,14 +33,15 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.iExitCode, 3)
 
-        sOutput = 'usage: elfws [-h] {check-rules,create,report,show,suppress,version} ...\n'
+        sOutput = get_top_level_usage()
         sOutput += '\n'
         sOutput += 'Suppresses Warnings in logfiles.\n'
         sOutput += '\n'
         sOutput += 'positional arguments:\n'
-        sOutput += '  {check-rules,create,report,show,suppress,version}\n'
+        sOutput += '  {check-rules,create,list-parsers,report,show,suppress,version}\n'
         sOutput += '    check-rules         Check a suppression file for errors\n'
         sOutput += '    create              Create suppression file\n'
+        sOutput += '    list-parsers        List the built-in parsers\n'
         sOutput += '    report              Generate an audit report\n'
         sOutput += '    show                Show warnings in logfiles\n'
         sOutput += '    suppress            Suppresses warnings in logfiles\n'
@@ -63,7 +72,7 @@ class testCmdLineArgsModule(unittest.TestCase):
         sOutput += get_argparse_options_heading()
         sOutput += '  -h, --help        show this help message and exit\n'
         sOutput += '  --parser PARSER   Parser for the log file: a built-in parser name, such as\n'
-        sOutput += '                    xilinx/vivado, or the path to a parser file\n'
+        sOutput += '                    amd/vivado/base/runme, or the path to a parser file\n'
         sOutput += '  --exit-zero       Exit with 0 even when unsuppressed warnings, multiply\n'
         sOutput += '                    suppressed warnings or unused suppression rules are found\n'
 
@@ -78,6 +87,7 @@ class testCmdLineArgsModule(unittest.TestCase):
             'report': (['report', '--parser', 'x/y', 'log', 'sup.yaml', 'report.rpt'], subcommand.report.report),
             'show': (['show', '--parser', 'x/y', 'log'], subcommand.show.show),
             'suppress': (['suppress', '--parser', 'x/y', 'log', 'sup.yaml'], subcommand.suppress.suppress),
+            'list-parsers': (['list-parsers'], subcommand.list_parsers.list_parsers),
             'version': (['version'], subcommand.version.print_version),
         }
         for sName, (lArgs, fExpected) in dExpected.items():

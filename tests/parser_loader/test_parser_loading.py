@@ -47,14 +47,14 @@ class test_parser_loading(unittest.TestCase):
     def tearDown(self):
         self.oTempDir.cleanup()
 
-    def test_get_tools_only_returns_python_files(self):
+    def test_get_parser_files_only_returns_python_files(self):
         sToolDir = os.path.join(self.sVendorDir, 'test_vendor')
         write_file(os.path.join(sToolDir, 'parser.py'), '')
         write_file(os.path.join(sToolDir, 'README.md'), '')
         write_file(os.path.join(sToolDir, 'parser.py~'), '')
         write_file(os.path.join(sToolDir, 'notes.txt'), '')
         write_file(os.path.join(sToolDir, 'subdir.py', 'x.py'), '')
-        self.assertEqual(['parser'], parser_loader.get_tools(sToolDir))
+        self.assertEqual(['parser'], parser_loader.get_parser_files(sToolDir))
 
     def write_parser(self, sFileName, sContent):
         sPath = os.path.join(self.sVendorDir, sFileName)

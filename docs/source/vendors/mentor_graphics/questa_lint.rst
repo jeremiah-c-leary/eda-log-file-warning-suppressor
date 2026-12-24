@@ -1,6 +1,8 @@
 Questa Lint
 ~~~~~~~~~~~~
 
+Use it with :code:`--parser siemens/questa_lint/base/lint_run`.
+
 Questa Lint has a single format for errors, warnings and infos.
 
 <ID>: <message>, Module '<module>', File '<filename>', Line '<linenumber>' 

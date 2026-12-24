@@ -1,6 +1,8 @@
 Synplify Pro
 ~~~~~~~~~~~~
 
+Use it with :code:`--parser synopsys/synplify_pro/base/srr`.
+
 Synplify Pro provides warnings on a single line with the line starting with :code:`@W`.
 
 <warning keyword> : <ID> : <message>

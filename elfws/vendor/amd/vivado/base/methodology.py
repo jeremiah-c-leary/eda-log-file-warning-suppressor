@@ -5,7 +5,7 @@ LAST_HEADER_LINE_INDEX = 200
 
 
 def get_vendor():
-    return ['Xilinx']
+    return ['AMD', 'Xilinx']
 
 
 def get_tool_name():

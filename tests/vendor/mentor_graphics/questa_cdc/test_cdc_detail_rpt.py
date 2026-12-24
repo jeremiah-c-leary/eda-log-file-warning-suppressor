@@ -2,7 +2,7 @@
 import os
 import unittest
 
-from elfws.vendor.mentor_graphics import questa_cdc__cdc_detail_rpt as tool
+from elfws.vendor.siemens.questa_cdc.base import cdc_detail as tool
 from tests import test_utils
 
 lLogFile = test_utils.read_file(os.path.join(os.path.dirname(__file__), 'cdc_detail.rpt'))
@@ -123,7 +123,7 @@ class testFunctions(unittest.TestCase):
 
 
     def test_get_vendor(self):
-        self.assertEqual(['Mentor Graphics'], tool.get_vendor())
+        self.assertEqual(['Siemens', 'Mentor Graphics'], tool.get_vendor())
 
     def test_get_tool_name(self):
         self.assertEqual('questa_cdc', tool.get_tool_name())
