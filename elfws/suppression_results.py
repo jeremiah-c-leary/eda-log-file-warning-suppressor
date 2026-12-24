@@ -1,6 +1,7 @@
 
 from elfws import log_file
 from elfws import rule_matching
+from elfws import suppression
 from elfws import suppression_file
 from elfws import suppression_list
 from elfws.exit_code import ExitCode
@@ -34,7 +35,7 @@ def choose_exit_code(oResults, fExitZero):
 def create_results_without_suppression_file(sLogFileName):
     oWarnList = log_file.read_warning_list(sLogFileName)
     oSupList = suppression_list.SuppressionList()
-    return SuppressionResults(sLogFileName, oWarnList, suppression_file.NOT_SPECIFIED, oSupList)
+    return SuppressionResults(sLogFileName, oWarnList, suppression.NOT_SPECIFIED, oSupList)
 
 
 class SuppressionResults():

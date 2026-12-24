@@ -25,12 +25,13 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.iExitCode, 3)
 
-        sOutput = 'usage: elfws [-h] {create,report,show,suppress,version} ...\n'
+        sOutput = 'usage: elfws [-h] {check-rules,create,report,show,suppress,version} ...\n'
         sOutput += '\n'
         sOutput += 'Suppresses Warnings in logfiles.\n'
         sOutput += '\n'
         sOutput += 'positional arguments:\n'
-        sOutput += '  {create,report,show,suppress,version}\n'
+        sOutput += '  {check-rules,create,report,show,suppress,version}\n'
+        sOutput += '    check-rules         Check a suppression file for errors\n'
         sOutput += '    create              Create suppression file\n'
         sOutput += '    report              Generate an audit report\n'
         sOutput += '    show                Show warnings in logfiles\n'
@@ -69,6 +70,7 @@ class testCmdLineArgsModule(unittest.TestCase):
 
     def test_each_subcommand_dispatches_to_its_function(self):
         dExpected = {
+            'check-rules': (['check-rules', 'sup.yaml'], subcommand.check_rules.check_rules),
             'create': (['create', 'log', 'out.yaml'], subcommand.create.create),
             'report': (['report', 'log', 'sup.yaml', 'report.rpt'], subcommand.report.report),
             'show': (['show', 'log'], subcommand.show.show),

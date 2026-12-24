@@ -145,3 +145,22 @@ The following table includes all avialable options:
 | suppress_in_json_if_unmatched | The suppression will be suppressed in the json xml file only. |
 +-------------------------------+---------------------------------------------------------------+
 
+
+Checking Suppression Files
+--------------------------
+
+ELFWS checks a suppression file every time it reads one.
+Every problem is reported with its location in the file, and ELFWS exits with exit code 1.
+
+* Only the fields **msg**, **author**, **comment**, **investigate** and **options** are allowed.
+  A misspelled field, such as **coment**, is an error.
+* **msg** is required.
+* **msg**, **author** and **comment** must be text.
+  Numbers are accepted.
+  The words *true*, *false*, *yes* and *no* are not: YAML reads them as true or false, so put them in quotes to use them as text.
+* **investigate** must be *True* or *False*.
+* **options** must be a list of the options described above.
+* The warning id and **msg** must be valid regular expressions.
+* Two rules with the same warning id and **msg** are duplicates, which is an error.
+
+Use the **check-rules** subcommand to check a suppression file without a log file.

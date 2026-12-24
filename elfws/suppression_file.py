@@ -6,7 +6,7 @@ from elfws import suppression
 from elfws import suppression_list
 from elfws.exit_code import ExitCode
 
-NOT_SPECIFIED = '<None>'
+ALLOWED_RULE_KEYS = ['author', 'comment', 'investigate', 'msg', 'options']
 
 
 def read_suppression_list(sFileName):
@@ -68,6 +68,7 @@ class SuppressionRuleExtractor():
 
     def __init__(self):
         self.lErrors = []
+        self.dRuleLocations = {}
 
     def extract_rules(self, dSuppression):
         if not is_mapping(dSuppression):
@@ -134,7 +135,11 @@ class SuppressionRuleExtractor():
     def validate_rule(self, sId, dSup, lPath):
         if not self.validate_rule_structure(dSup, lPath):
             return False
-        return self.validate_rule_regular_expressions(sId, dSup, lPath)
+        if not self.validate_rule_contents(dSup, lPath):
+            return False
+        if not self.validate_rule_regular_expressions(sId, dSup, lPath):
+            return False
+        return self.validate_rule_is_unique(sId, dSup, lPath)
 
     def validate_rule_structure(self, dSup, lPath):
         if not is_mapping(dSup):
@@ -144,6 +149,59 @@ class SuppressionRuleExtractor():
             self.add_error(lPath, 'rule is missing the required "msg" key')
             return False
         return True
+
+    def validate_rule_contents(self, dSup, lPath):
+        fKeysValid = self.validate_rule_keys(dSup, lPath)
+        fValuesValid = self.validate_rule_values(dSup, lPath)
+        return fKeysValid and fValuesValid
+
+    def validate_rule_keys(self, dSup, lPath):
+        fValid = True
+        for sKey in find_unknown_keys(dSup):
+            self.add_error(lPath, 'unknown key ' + repr(sKey) + ' (allowed keys: ' + ', '.join(ALLOWED_RULE_KEYS) + ')')
+            fValid = False
+        return fValid
+
+    def validate_rule_values(self, dSup, lPath):
+        lValid = []
+        lValid.append(self.validate_text_value(dSup, 'msg', lPath))
+        lValid.append(self.validate_text_value(dSup, 'author', lPath))
+        lValid.append(self.validate_text_value(dSup, 'comment', lPath))
+        lValid.append(self.validate_investigate_value(dSup, lPath))
+        lValid.append(self.validate_options_value(dSup, lPath))
+        return all(lValid)
+
+    def validate_text_value(self, dSup, sKey, lPath):
+        if not has_key(dSup, sKey):
+            return True
+        if is_text(dSup[sKey]):
+            return True
+        self.add_error(lPath, sKey + ' must be text, found ' + repr(dSup[sKey]))
+        return False
+
+    def validate_investigate_value(self, dSup, lPath):
+        if not has_key(dSup, 'investigate'):
+            return True
+        if is_boolean(dSup['investigate']):
+            return True
+        self.add_error(lPath, 'investigate must be true or false, found ' + repr(dSup['investigate']))
+        return False
+
+    def validate_options_value(self, dSup, lPath):
+        if not has_key(dSup, 'options'):
+            return True
+        if not is_list(dSup['options']):
+            self.add_error(lPath, 'options must be a list, found ' + repr(dSup['options']))
+            return False
+        return self.validate_each_option(dSup['options'], lPath)
+
+    def validate_each_option(self, lOptions, lPath):
+        fValid = True
+        for oOption in lOptions:
+            if not is_known_option(oOption):
+                self.add_error(lPath, 'unknown option ' + repr(oOption) + ' (known options: ' + ', '.join(suppression.KNOWN_OPTIONS) + ')')
+                fValid = False
+        return fValid
 
     def validate_rule_regular_expressions(self, sId, dSup, lPath):
         fIdValid = self.validate_regular_expression(str(sId), 'warning id', lPath)
@@ -157,6 +215,17 @@ class SuppressionRuleExtractor():
             self.add_error(lPath, 'invalid regular expression in ' + sField + ' ' + repr(sRegex) + ': ' + str(e))
             return False
         return True
+
+    def validate_rule_is_unique(self, sId, dSup, lPath):
+        tRuleKey = (str(sId), str(dSup['msg']))
+        if not self.has_seen_rule(tRuleKey):
+            self.dRuleLocations[tRuleKey] = format_path(lPath)
+            return True
+        self.add_error(lPath, 'duplicate of the rule at ' + self.dRuleLocations[tRuleKey] + ' (same warning id and msg)')
+        return False
+
+    def has_seen_rule(self, tRuleKey):
+        return tRuleKey in self.dRuleLocations
 
     def add_error(self, lPath, sMessage):
         self.lErrors.append(format_path(lPath) + ': ' + sMessage)
@@ -234,11 +303,11 @@ def is_list(oValue):
 
 
 def update_suppression_author(oSupRule, dSup):
-    oSupRule.author = dSup.get('author', NOT_SPECIFIED)
+    oSupRule.author = dSup.get('author', suppression.NOT_SPECIFIED)
 
 
 def update_suppression_comment(oSupRule, dSup):
-    oSupRule.comment = dSup.get('comment', NOT_SPECIFIED)
+    oSupRule.comment = dSup.get('comment', suppression.NOT_SPECIFIED)
 
 
 def update_suppression_investigate(oSupRule, dSup):
@@ -275,6 +344,28 @@ def replace_missing_with_default(oValue, oDefault):
     if is_missing(oValue):
         return oDefault
     return oValue
+
+
+def find_unknown_keys(dSup):
+    return [sKey for sKey in dSup if sKey not in ALLOWED_RULE_KEYS]
+
+
+def has_key(dSup, sKey):
+    return sKey in dSup
+
+
+def is_text(oValue):
+    if is_boolean(oValue):
+        return False
+    return isinstance(oValue, (str, int, float))
+
+
+def is_boolean(oValue):
+    return isinstance(oValue, bool)
+
+
+def is_known_option(oOption):
+    return oOption in suppression.KNOWN_OPTIONS
 
 
 def is_missing(oValue):

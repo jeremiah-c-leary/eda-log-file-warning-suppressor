@@ -3,6 +3,7 @@ import re
 import yaml
 
 from elfws import log_file
+from elfws import suppression
 from elfws import suppression_results
 from elfws.exit_code import ExitCode
 
@@ -61,7 +62,7 @@ def create_suppression_dict(lWarnings):
         dRule = {}
         dRule['msg'] = escape_regular_expression(oWarning.get_message())
         dRule['author'] = 'elfws'
-        dRule['comment'] = '<Add justification why this warning can be suppressed.>'
+        dRule['comment'] = suppression.COMMENT_PLACEHOLDER
         dReturn['suppress']['rules'][sId].append(dRule)
     return dReturn
 

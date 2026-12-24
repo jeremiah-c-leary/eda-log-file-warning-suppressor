@@ -299,3 +299,30 @@ class test_arguments(unittest.TestCase):
 
         self.assertEqual(oContext.exception.code, 0)
 
+    @mock.patch('sys.argv', ['elfws', 'check-rules', 'tests/elfws/investigate/suppression.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_check_rules_valid_file(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
+        self.assertTrue(mock_stdout.getvalue().startswith('ELFWS: tests/elfws/investigate/suppression.yaml is valid: 7 rules.\n'))
+        self.assertIn('Rules without a comment:', mock_stdout.getvalue())
+
+    @mock.patch('sys.argv', ['elfws', 'check-rules', 'tests/suppression_file/suppress.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_check_rules_invalid_file(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 1)
+        self.assertIn("unknown key 'error'", mock_stdout.getvalue())
+
+    @mock.patch('sys.argv', ['elfws', 'check-rules', 'does/not/exist.yaml'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_check_rules_missing_file(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 1)
+

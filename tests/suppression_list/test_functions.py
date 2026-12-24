@@ -146,3 +146,13 @@ class testSuppressionListClassMethods(unittest.TestCase):
             oSupList.add_suppression(oSuppression)
 
         self.assertEqual([oUnused], oSupList.get_unexpectedly_unused_suppressions())
+
+    def test_get_suppressions_without_a_comment(self):
+        oCommented = suppression.Suppression('A', 'x', 'jcl', 'This is fine because...')
+        oNoComment = suppression.Suppression('B', 'x', 'jcl', suppression.NOT_SPECIFIED)
+        oPlaceholder = suppression.Suppression('C', 'x', 'elfws', suppression.COMMENT_PLACEHOLDER)
+        oSupList = suppression_list.SuppressionList()
+        for oSuppression in [oCommented, oNoComment, oPlaceholder]:
+            oSupList.add_suppression(oSuppression)
+
+        self.assertEqual([oNoComment, oPlaceholder], oSupList.get_suppressions_without_a_comment())
