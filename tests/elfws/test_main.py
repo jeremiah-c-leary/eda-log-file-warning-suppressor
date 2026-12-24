@@ -1,4 +1,5 @@
 
+import io
 import os
 import unittest
 from unittest import mock
@@ -55,7 +56,7 @@ class test_arguments(unittest.TestCase):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lLogFile = log_file.read_log_file('tests/elfws/show_output.txt')
         
@@ -102,7 +103,7 @@ class test_arguments(unittest.TestCase):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lLogFile = log_file.read_log_file('tests/elfws/suppress_output.txt')
         
@@ -113,92 +114,99 @@ class test_arguments(unittest.TestCase):
 
         mock_stdout.write.assert_has_calls(lExpected)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', sWarningFile, 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml', sReportFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report(self, mock_datetime):
+    def test_report(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
+        self.assertEqual('ELFWS: 1 unsuppressed warning, 3 warnings suppressed by multiple rules, 1 unused suppression rule. See deleteme.rpt\n', mock_stdout.getvalue())
 
         lExpected = log_file.read_log_file('tests/elfws/report_output.txt')
         lActual = log_file.read_log_file(sReportFile)
 
         self.assertEqual(lExpected, lActual)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', sWarningFile, 'tests/elfws/suppress_all_microsemi_designer_warnings.yaml', sReportFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report_all_warnings_suppressed(self, mock_datetime):
+    def test_report_all_warnings_suppressed(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 8)
 
         lExpected = log_file.read_log_file('tests/elfws/report_output_all_warnings_suppressed.txt')
         lActual = log_file.read_log_file(sReportFile)
 
         self.assertEqual(lExpected, lActual)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', 'tests/elfws/no_warnings/warning_messages.rpt', 'tests/elfws/no_warnings/suppression_file.yaml', sReportFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report_no_warnings(self, mock_datetime):
+    def test_report_no_warnings(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 9)
 
         lExpected = log_file.read_log_file('tests/elfws/no_warnings/report_output.txt')
         lActual = log_file.read_log_file(sReportFile)
 
         self.assertEqual(lExpected, lActual)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', 'tests/vendor/microsemi/designer/warning_messages_w_long_id.rpt', 'tests/subcommand/report/suppress_microsemi_designer_logfile_w_long_id.yaml', sReportFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report_w_long_id(self, mock_datetime):
+    def test_report_w_long_id(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lExpected = log_file.read_log_file('tests/elfws/report_output_long_id.txt')
         lActual = log_file.read_log_file(sReportFile)
 
         self.assertEqual(lExpected, lActual)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', 'tests/vendor/microsemi/designer/warning_messages.log', 'tests/elfws/investigate/suppression.yaml', sReportFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report_w_investigate(self, mock_datetime):
+    def test_report_w_investigate(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 8)
 
         lExpected = log_file.read_log_file('tests/elfws/investigate/report_output.txt')
         lActual = log_file.read_log_file(sReportFile)
 
         self.assertEqual(lExpected, lActual)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', 'tests/vendor/microsemi/designer/warning_messages.log', 'tests/subcommand/report/suppress_for_junit_xml.yaml', sReportFile, '--junit', sXmlFile])
-    def test_report_w_junit_output(self):
+    def test_report_w_junit_output(self, mock_stdout):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lExpected = log_file.read_log_file('tests/subcommand/report/junit_output.xml')
         lActual = log_file.read_log_file(sXmlFile)
@@ -214,7 +222,7 @@ class test_arguments(unittest.TestCase):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lExpected = log_file.read_log_file('tests/subcommand/show/junit_output.xml')
         lActual = log_file.read_log_file(sXmlFile)
@@ -235,7 +243,7 @@ class test_arguments(unittest.TestCase):
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lLogFile = log_file.read_log_file('tests/elfws/show_user_output.txt')
         
@@ -245,4 +253,49 @@ class test_arguments(unittest.TestCase):
             lExpected.append(mock.call('\n'))
 
         mock_stdout.write.assert_has_calls(lExpected)
+
+    @mock.patch('sys.argv', ['elfws', 'report', sWarningFile, 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml', sReportFile, '--junit', sXmlFile, '--exit-zero'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_report_w_exit_zero(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual('', mock_stdout.getvalue())
+        self.assertTrue(os.path.isfile(sReportFile))
+        self.assertTrue(os.path.isfile(sXmlFile))
+
+    @mock.patch('sys.argv', ['elfws', 'report', sWarningFile, 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml', sReportFile, '--junit', sXmlFile])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_report_writes_files_before_failing(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 7)
+        self.assertTrue(os.path.isfile(sReportFile))
+        self.assertTrue(os.path.isfile(sXmlFile))
+
+    @mock.patch('sys.argv', ['elfws', 'suppress', sWarningFile, sSupFile, '--exit-zero'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_suppress_w_exit_zero(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
+
+    @mock.patch('sys.argv', ['elfws', 'show', sWarningFile, '--exit-zero'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_show_w_exit_zero(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
+
+    @mock.patch('sys.argv', ['elfws', 'show', 'tests/elfws/no_warnings/warning_messages.rpt'])
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
+    def test_show_without_warnings(self, mock_stdout):
+        with self.assertRaises(SystemExit) as oContext:
+            __main__.main()
+
+        self.assertEqual(oContext.exception.code, 0)
 

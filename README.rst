@@ -167,21 +167,28 @@ The report can be used during reviews to ensure the suppressions are valid.
 This command has the option argument **--junit**, which will output a JUnit XML file.
 This file can be used with continuous integration tools to check for new warnings.
 
+When problems are found, report exits with a non-zero exit code (see Exit Codes in the documentation) and prints a one-line summary.
+Use **--exit-zero** to always exit with 0.
+
 The arguments for the subcommand can be listed using the *-h* option:
 
 .. code-block:: bash
 
    $ elfws report -h
-   usage: elfws report [-h] [--junit JUNIT] log_file suppression_file report_file
-   
+
+   usage: elfws report [-h] [--junit JUNIT] [--exit-zero]
+                       log_file suppression_file report_file
+
    positional arguments:
      log_file          Log file to check for warnings
      suppression_file  YAML formatted warning suppression file
      report_file       Output report file
-   
-   optional arguments:
+
+   options:
      -h, --help        show this help message and exit
      --junit JUNIT     Generate JUnit XML file JUNIT
+     --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
+                       suppressed warnings or unused suppression rules are found
 
 show
 ----
@@ -190,20 +197,25 @@ Use the show subcommand to list all the warnings in a logfile.
 
 This can be useful when first starting out suppressing warnings and a suppression rule file does not exist.
 
+Without a suppression file every warning is unsuppressed, so show exits with a non-zero exit code (see Exit Codes in the documentation) when the log file contains any warnings.
+Use **--exit-zero** to always exit with 0.
+
 The arguments for the subcommand can be listed using the *-h* option:
 
 .. code-block:: bash
 
    $ elfws show -h
 
-   usage: elfws show [-h] [--junit JUNIT] log_file
+   usage: elfws show [-h] [--junit JUNIT] [--exit-zero] log_file
 
    positional arguments:
      log_file       Log file to show warnings
 
-   optional arguments:
+   options:
      -h, --help     show this help message and exit
      --junit JUNIT  Generate JUnit XML file JUNIT
+     --exit-zero    Exit with 0 even when unsuppressed warnings, multiply
+                    suppressed warnings or unused suppression rules are found
 
 suppress
 --------
@@ -213,8 +225,9 @@ Use the suppress subcommand to suppress warnings in a logfile.
 This can be useful when creating a suppression rule file.
 It reports the results to the screen and only shows warnings which have not been suppressed.
 
-This subcommand can also be used to support a continuous integration (CI) flow using the *--junit* option.
-The *--junit* option will create a JUnit XML file which can be read by CI tools.
+This subcommand can also be used in a continuous integration (CI) flow:
+when problems are found, suppress exits with a non-zero exit code (see Exit Codes in the documentation).
+Use **--exit-zero** to always exit with 0.
 
 The arguments for the subcommand can be listed using the *-h* option:
 
@@ -222,14 +235,16 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws suppress -h
 
-   usage: elfws suppress [-h] log_file suppression_file
+   usage: elfws suppress [-h] [--exit-zero] log_file suppression_file
 
    positional arguments:
      log_file          Log file to check for warnings
      suppression_file  YAML formatted warning suppression file
 
-   optional arguments:
+   options:
      -h, --help        show this help message and exit
+     --exit-zero       Exit with 0 even when unsuppressed warnings, multiply
+                       suppressed warnings or unused suppression rules are found
 
 version
 -------

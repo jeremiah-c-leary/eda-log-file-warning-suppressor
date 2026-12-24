@@ -13,7 +13,9 @@ def report(oCommandLineArguments):
     output_file.write_report_file(oCommandLineArguments.report_file, lReport)
     junit_results.write_junit_file_if_requested(oCommandLineArguments.junit, oResults)
 
-    return ExitCode.SUCCESS
+    iExitCode = suppression_results.choose_exit_code(oResults, oCommandLineArguments.exit_zero)
+    print_failure_summary_if_failing(iExitCode, oResults, oCommandLineArguments.report_file)
+    return iExitCode
 
 
 def build_report(oResults):
@@ -83,3 +85,14 @@ def build_summary_section(oResults):
     lReturn.extend(display.build_report_section_divider(' 6. Summary'))
     lReturn.extend(display.build_report_summary_section(oResults))
     return lReturn
+
+
+def print_failure_summary_if_failing(iExitCode, oResults, sReportFileName):
+    if not is_failure(iExitCode):
+        return
+    sSummary = display.build_failure_summary(oResults, sReportFileName)
+    print(sSummary)
+
+
+def is_failure(iExitCode):
+    return iExitCode != ExitCode.SUCCESS

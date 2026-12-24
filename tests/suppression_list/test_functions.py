@@ -134,3 +134,15 @@ class testSuppressionListClassMethods(unittest.TestCase):
 
         self.assertEqual('Sup0', lActual[0].get_warning_id())
         self.assertEqual('Sup3', lActual[1].get_warning_id())
+
+    def test_get_unexpectedly_unused_suppressions(self):
+        oUsed = suppression.Suppression('A', 'used')
+        oUsed.add_suppressed_warning('warning')
+        oUnused = suppression.Suppression('B', 'unused')
+        oAllowedToBeUnused = suppression.Suppression('C', 'allowed to be unused')
+        oAllowedToBeUnused.set_options(['suppress_in_json_if_unmatched'])
+        oSupList = suppression_list.SuppressionList()
+        for oSuppression in [oUsed, oUnused, oAllowedToBeUnused]:
+            oSupList.add_suppression(oSuppression)
+
+        self.assertEqual([oUnused], oSupList.get_unexpectedly_unused_suppressions())

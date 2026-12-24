@@ -53,6 +53,7 @@ def build_report_subparser(oSubparser):
     add_file_arguments_to_parser(parser)
     parser.add_argument('report_file', help='Output report file')
     parser.add_argument('--junit', help='Generate JUnit XML file JUNIT')
+    add_exit_zero_argument_to_parser(parser)
 
     parser.set_defaults(run_subcommand=subcommand.report.report)
 
@@ -60,6 +61,7 @@ def build_report_subparser(oSubparser):
 def build_suppress_subparser(oSubparser):
     parser = oSubparser.add_parser('suppress', help='Suppresses warnings in logfiles')
     add_file_arguments_to_parser(parser)
+    add_exit_zero_argument_to_parser(parser)
 
     parser.set_defaults(run_subcommand=subcommand.suppress.suppress)
 
@@ -73,8 +75,13 @@ def build_show_subparser(oSubparser):
     parser = oSubparser.add_parser('show', help='Show warnings in logfiles')
     parser.add_argument('log_file', help='Log file to show warnings')
     parser.add_argument('--junit', help='Generate JUnit XML file JUNIT')
+    add_exit_zero_argument_to_parser(parser)
 
     parser.set_defaults(run_subcommand=subcommand.show.show)
+
+
+def add_exit_zero_argument_to_parser(oParser):
+    oParser.add_argument('--exit-zero', action='store_true', help='Exit with 0 even when unsuppressed warnings, multiply suppressed warnings or unused suppression rules are found')
 
 
 def build_version_parser(oSubparser):

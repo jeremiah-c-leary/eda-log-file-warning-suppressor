@@ -41,3 +41,52 @@ class test_suppression_results(unittest.TestCase):
         self.assertEqual('<None>', oResults.sSuppressionFileName)
         self.assertEqual(0, oResults.oSupList.get_number_of_suppressions())
         self.assertEqual(5, len(oResults.oWarnList.get_unsuppressed_warnings()))
+
+
+def build_results(lWarningIds, dRules):
+    '''
+    Creates results from warning ids and rules, keyed by warning id, with the rules already applied.
+    '''
+    oWarnList = warning_list.WarningList()
+    for sWarningId in lWarningIds:
+        oWarnList.add_warning(warning.LogWarning(sWarningId, 'message'))
+    oSupList = suppression_list.SuppressionList()
+    for sRuleId, lOptions in dRules:
+        oSuppression = suppression.Suppression(sRuleId, 'message')
+        oSuppression.set_options(lOptions)
+        oSupList.add_suppression(oSuppression)
+    oResults = suppression_results.SuppressionResults('log', oWarnList, 'sup', oSupList)
+    oResults.apply_suppression_rules()
+    return oResults
+
+
+class test_calculate_exit_code(unittest.TestCase):
+
+    def test_nothing_found(self):
+        self.assertEqual(0, build_results(['A'], [('A', [])]).calculate_exit_code())
+
+    def test_no_warnings_and_no_rules(self):
+        self.assertEqual(0, build_results([], []).calculate_exit_code())
+
+    def test_unsuppressed_warnings(self):
+        self.assertEqual(7, build_results(['A', 'B'], [('A', [])]).calculate_exit_code())
+
+    def test_multiply_suppressed_warnings(self):
+        self.assertEqual(8, build_results(['A'], [('A', []), ('A', [])]).calculate_exit_code())
+
+    def test_unused_suppression_rules(self):
+        self.assertEqual(9, build_results(['A'], [('A', []), ('B', [])]).calculate_exit_code())
+
+    def test_unused_rule_allowed_to_be_unused(self):
+        self.assertEqual(0, build_results(['A'], [('A', []), ('B', ['suppress_in_json_if_unmatched'])]).calculate_exit_code())
+
+    def test_unsuppressed_takes_priority(self):
+        self.assertEqual(7, build_results(['A', 'C'], [('A', []), ('A', []), ('B', [])]).calculate_exit_code())
+
+    def test_multiply_suppressed_takes_priority_over_unused(self):
+        self.assertEqual(8, build_results(['A'], [('A', []), ('A', []), ('B', [])]).calculate_exit_code())
+
+    def test_exit_zero_overrides_problems(self):
+        oResults = build_results(['A', 'C'], [('A', []), ('A', []), ('B', [])])
+        self.assertEqual(0, suppression_results.choose_exit_code(oResults, True))
+        self.assertEqual(7, suppression_results.choose_exit_code(oResults, False))

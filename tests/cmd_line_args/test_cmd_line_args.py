@@ -52,7 +52,7 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.code, 0)
 
-        sOutput = 'usage: elfws suppress [-h] log_file suppression_file\n'
+        sOutput = 'usage: elfws suppress [-h] [--exit-zero] log_file suppression_file\n'
         sOutput += '\n'
         sOutput += 'positional arguments:\n'
         sOutput += '  log_file          Log file to check for warnings\n'
@@ -60,6 +60,8 @@ class testCmdLineArgsModule(unittest.TestCase):
         sOutput += '\n'
         sOutput += get_argparse_options_heading()
         sOutput += '  -h, --help        show this help message and exit\n'
+        sOutput += '  --exit-zero       Exit with 0 even when unsuppressed warnings, multiply\n'
+        sOutput += '                    suppressed warnings or unused suppression rules are found\n'
 
         mockStdout.write.assert_has_calls([
             mock.call(sOutput)
@@ -78,3 +80,12 @@ class testCmdLineArgsModule(unittest.TestCase):
                 with mock.patch('sys.argv', ['elfws'] + lArgs):
                     oCommandLineArguments = cmd_line_args.parse_command_line_arguments()
                 self.assertIs(fExpected, oCommandLineArguments.run_subcommand)
+
+    def test_exit_zero_option(self):
+        for sSubcommand, lArgs in [('report', ['log', 'sup.yaml', 'report.rpt']), ('suppress', ['log', 'sup.yaml']), ('show', ['log'])]:
+            with self.subTest(subcommand=sSubcommand):
+                with mock.patch('sys.argv', ['elfws', sSubcommand] + lArgs):
+                    self.assertFalse(cmd_line_args.parse_command_line_arguments().exit_zero)
+                with mock.patch('sys.argv', ['elfws', sSubcommand] + lArgs + ['--exit-zero']):
+                    self.assertTrue(cmd_line_args.parse_command_line_arguments().exit_zero)
+

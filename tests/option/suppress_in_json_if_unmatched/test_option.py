@@ -1,4 +1,5 @@
 
+import io
 import os
 import unittest
 from unittest import mock
@@ -28,16 +29,17 @@ class test_arguments(unittest.TestCase):
         if os.path.isfile(sXmlFile):
             os.remove(sXmlFile)
 
+    @mock.patch('sys.stdout', new_callable=io.StringIO)
     @mock.patch('sys.argv', ['elfws', 'report', os.path.join(os.path.dirname(__file__), 'warning_messages.rpt'), os.path.join(os.path.dirname(__file__), 'suppression.yaml'), sReportFile, '--junit', sXmlFile])
     @mock.patch('elfws.version.version', '0.1')
     @mock.patch('elfws.display.datetime')
-    def test_report_w_junit_output(self, mock_datetime):
+    def test_report_w_junit_output(self, mock_datetime, mock_stdout):
         mock_datetime.now.return_value = 'Some Date'
 
         with self.assertRaises(SystemExit) as oContext:
             __main__.main()
 
-        self.assertEqual(oContext.exception.code, 0)
+        self.assertEqual(oContext.exception.code, 7)
 
         lExpected = log_file.read_log_file('tests/option/suppress_in_json_if_unmatched/expected.xml')
         lActual = log_file.read_log_file(sXmlFile)
