@@ -82,3 +82,55 @@ class test_rule_validation(unittest.TestCase):
             with self.assertRaises(error.ElfwsError) as oContext:
                 suppression_file.read_suppression_file(sFile)
         self.assertEqual(1, oContext.exception.iExitCode)
+
+    def test_unknown_key(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'coment': 'typo'}]}), ["A[0]: unknown key 'coment' (allowed keys: author, comment, investigate, msg, options)"])
+
+    def test_all_known_keys_are_accepted(self):
+        dRule = {'msg': 'x', 'author': 'jcl', 'comment': 'why', 'investigate': True, 'options': ['suppress_in_json_if_unmatched']}
+        self.assertEqual(1, suppression_file.create_suppression_list(build({'A': [dRule]})).get_number_of_suppressions())
+
+    def test_msg_must_be_text(self):
+        self.assert_raises_errors(build({'A': [{'msg': True}]}), ['A[0]: msg must be text, found True'])
+
+    def test_numbers_are_text(self):
+        oSupList = suppression_file.create_suppression_list(build({'A': [{'msg': 12, 'author': 3, 'comment': 4.5}]}))
+        self.assertEqual(1, oSupList.get_number_of_suppressions())
+
+    def test_author_and_comment_must_be_text(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'author': None, 'comment': ['a', 'b']}]}), [
+            'A[0]: author must be text, found None',
+            "A[0]: comment must be text, found ['a', 'b']",
+        ])
+
+    def test_investigate_must_be_boolean(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'investigate': 'maybe'}]}), ["A[0]: investigate must be true or false, found 'maybe'"])
+
+    def test_options_must_be_a_list(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'options': 'suppress_in_json_if_unmatched'}]}), ["A[0]: options must be a list, found 'suppress_in_json_if_unmatched'"])
+
+    def test_options_must_be_known(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x', 'options': ['suppress_in_json_if_unmatched', 'typo', 7]}]}), [
+            "A[0]: unknown option 'typo' (known options: suppress_in_json_if_unmatched)",
+            'A[0]: unknown option 7 (known options: suppress_in_json_if_unmatched)',
+        ])
+
+    def test_every_problem_in_a_rule_is_reported(self):
+        sMessage = self.assert_raises_errors(build({'A': [{'msg': 'x', 'coment': 'typo', 'investigate': 'yes'}]}), [
+            "A[0]: unknown key 'coment'",
+            "A[0]: investigate must be true or false, found 'yes'",
+        ])
+        self.assertEqual(2, sMessage.count('ERROR'))
+
+    def test_duplicate_rule_in_same_warning_id(self):
+        self.assert_raises_errors(build({'A': [{'msg': 'x'}, {'msg': 'x', 'comment': 'different comment'}]}), [
+            'suppress -> rules -> A[1]: duplicate of the rule at suppress -> rules -> A[0] (same warning id and msg)',
+        ])
+
+    def test_duplicate_rule_across_groups(self):
+        dSup = {'suppress': {'group_1': {'rules': {'A': [{'msg': 'x'}]}}, 'group_2': {'rules': {'A': [{'msg': 'x'}]}}}}
+        self.assert_raises_errors(dSup, ['suppress -> group_2 -> rules -> A[0]: duplicate of the rule at suppress -> group_1 -> rules -> A[0]'])
+
+    def test_same_msg_for_different_warning_ids_is_not_a_duplicate(self):
+        oSupList = suppression_file.create_suppression_list(build({'A': [{'msg': 'x'}], 'B': [{'msg': 'x'}]}))
+        self.assertEqual(2, oSupList.get_number_of_suppressions())

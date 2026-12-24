@@ -36,6 +36,13 @@ class SuppressionList():
                 lReturn.append(oSup)
         return lReturn
 
+    def get_suppressions_without_a_comment(self):
+        lReturn = []
+        for oSup in self.suppressions:
+            if not oSup.has_comment():
+                lReturn.append(oSup)
+        return lReturn
+
     def get_investigate_suppression_rules(self):
         lReturn = []
         for oSup in self.suppressions:

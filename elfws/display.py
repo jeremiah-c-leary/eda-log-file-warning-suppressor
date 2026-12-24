@@ -363,3 +363,36 @@ def describe_count(iCount, sSingular, sPlural):
     if iCount == 1:
         return ['1 ' + sSingular]
     return [str(iCount) + ' ' + sPlural]
+
+
+def build_check_rules_lines(sSuppressionFileName, oSupList):
+    '''
+    Creates the output of the check-rules subcommand for a valid suppression file.
+
+    Parameters:
+
+      sSuppressionFileName : (string)
+
+      oSupList : (suppression list object)
+
+    Returns: (list of strings)
+    '''
+    sRuleCount = describe_rule_count(oSupList.get_number_of_suppressions())
+    lReturn = ['ELFWS: ' + sSuppressionFileName + ' is valid: ' + sRuleCount + '.']
+    lReturn.extend(build_rules_without_a_comment_note(oSupList.get_suppressions_without_a_comment()))
+    return lReturn
+
+
+def describe_rule_count(iCount):
+    if iCount == 1:
+        return '1 rule'
+    return str(iCount) + ' rules'
+
+
+def build_rules_without_a_comment_note(lSuppressions):
+    if len(lSuppressions) == 0:
+        return []
+    lReturn = ['', 'Rules without a comment:']
+    for oSuppression in lSuppressions:
+        lReturn.append('  ' + oSuppression.get_warning_id() + ' : ' + oSuppression.get_message())
+    return lReturn

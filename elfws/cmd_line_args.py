@@ -17,6 +17,7 @@ def parse_command_line_arguments():
 
     subparsers = top_parser.add_subparsers()
 
+    build_check_rules_subparser(subparsers)
     build_create_subparser(subparsers)
     build_report_subparser(subparsers)
     build_show_subparser(subparsers)
@@ -37,6 +38,13 @@ def print_help_if_no_command_line_options_given(oParser):
     if len(sys.argv) == 1:
         oParser.print_help()
         raise error.ElfwsError('', ExitCode.NO_COMMAND_LINE_ARGUMENTS)
+
+
+def build_check_rules_subparser(oSubparser):
+    parser = oSubparser.add_parser('check-rules', help='Check a suppression file for errors')
+    parser.add_argument('suppression_file', help='YAML formatted warning suppression file')
+
+    parser.set_defaults(run_subcommand=subcommand.check_rules.check_rules)
 
 
 def build_create_subparser(oSubparser):

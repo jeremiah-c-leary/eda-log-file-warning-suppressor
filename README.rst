@@ -106,22 +106,47 @@ ELFWS can be invoked using **elfws** at the command line prompt:
 .. code-block:: bash
 
    $ elfws
-   usage: elfws [-h] {create,report,show,suppress,version} ...
-   
+   usage: elfws [-h] {check-rules,create,report,show,suppress,version} ...
+
    Suppresses Warnings in logfiles.
-   
+
    positional arguments:
-     {create,report,show,suppress,version}
+     {check-rules,create,report,show,suppress,version}
+       check-rules         Check a suppression file for errors
        create              Create suppression file
        report              Generate an audit report
        show                Show warnings in logfiles
        suppress            Suppresses warnings in logfiles
        version             Displays ELFWS version information
-   
-   optional arguments:
+
+   options:
      -h, --help            show this help message and exit
 
-ELFWS has five subcommands:  create, report, show, suppress and version.
+ELFWS has six subcommands:  check-rules, create, report, show, suppress and version.
+
+check-rules
+-----------
+
+Use the check-rules subcommand to check a suppression file for errors without needing a log file.
+This is useful in a pre-commit hook, or as a quick step in a continuous integration (CI) flow.
+
+It runs the same checks as every subcommand which reads a suppression file (see Checking Suppression Files in the documentation).
+If the file is valid, it reports the number of rules and lists any rules without a comment, and exits with 0.
+Otherwise it lists every problem with its location and exits with 1.
+
+The arguments for the subcommand can be listed using the *-h* option:
+
+.. code-block:: bash
+
+   $ elfws check-rules -h
+
+   usage: elfws check-rules [-h] suppression_file
+
+   positional arguments:
+     suppression_file  YAML formatted warning suppression file
+
+   options:
+     -h, --help        show this help message and exit
 
 create
 ------
@@ -129,7 +154,8 @@ create
 Use the create subcommand to generate a suppression rule file from a given warning file.
 
 This can be used as a starting point for a suppression file.
-Care should be taken as the output messages are not formatted to support regular expressions.
+Regular expression characters in the warning messages are escaped, so each rule matches its warning exactly.
+Every rule gets a placeholder comment to replace with the justification for the suppression.
 
 The arguments for the subcommand can be listed using the *-h* option:
 

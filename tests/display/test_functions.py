@@ -9,6 +9,7 @@ from elfws import log_file
 from elfws import parser_loader
 from elfws import suppression_results
 from elfws import suppression
+from elfws import suppression_list
 from elfws import warning
 from elfws import warning_list
 
@@ -217,3 +218,15 @@ class test_functions(unittest.TestCase):
         self.assertEqual([], display.describe_count(0, 'rule', 'rules'))
         self.assertEqual(['1 rule'], display.describe_count(1, 'rule', 'rules'))
         self.assertEqual(['2 rules'], display.describe_count(2, 'rule', 'rules'))
+
+    def test_build_check_rules_lines_all_commented(self):
+        oSupList = suppression_list.SuppressionList()
+        oSupList.add_suppression(suppression.Suppression('A', 'x', 'jcl', 'why'))
+        self.assertEqual(['ELFWS: sup.yaml is valid: 1 rule.'], display.build_check_rules_lines('sup.yaml', oSupList))
+
+    def test_build_check_rules_lines_lists_rules_without_a_comment(self):
+        oSupList = suppression_list.SuppressionList()
+        oSupList.add_suppression(suppression.Suppression('A', 'x', 'jcl', 'why'))
+        oSupList.add_suppression(suppression.Suppression('B', 'port unused', 'elfws', suppression.COMMENT_PLACEHOLDER))
+        lExpected = ['ELFWS: sup.yaml is valid: 2 rules.', '', 'Rules without a comment:', '  B : port unused']
+        self.assertEqual(lExpected, display.build_check_rules_lines('sup.yaml', oSupList))

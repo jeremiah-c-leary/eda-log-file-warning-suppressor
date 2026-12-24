@@ -1,6 +1,12 @@
 from elfws import deprecation
 
 
+NOT_SPECIFIED = '<None>'
+COMMENT_PLACEHOLDER = '<Add justification why this warning can be suppressed.>'
+SUPPRESS_IN_JSON_IF_UNMATCHED = 'suppress_in_json_if_unmatched'
+KNOWN_OPTIONS = [SUPPRESS_IN_JSON_IF_UNMATCHED]
+
+
 class Suppression():
 
     def __init__(self, warning_id=None, message=None, author=None, comment=None):
@@ -40,7 +46,10 @@ class Suppression():
         return self.investigate
 
     def is_allowed_to_be_unused(self):
-        return self.has_option('suppress_in_json_if_unmatched')
+        return self.has_option(SUPPRESS_IN_JSON_IF_UNMATCHED)
+
+    def has_comment(self):
+        return self.comment not in [NOT_SPECIFIED, COMMENT_PLACEHOLDER]
 
     def has_option(self, sOption):
         return sOption in self.options
