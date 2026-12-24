@@ -15,6 +15,14 @@ def get_argparse_options_heading():
     return 'options:\n'
 
 
+def get_top_level_usage():
+    sUsage = 'usage: elfws [-h]\n'
+    sUsage += '             {check-rules,create,list-parsers,report,show,suppress,version}'
+    if sys.version_info < (3, 13):
+        return sUsage + '\n             ...\n'
+    return sUsage + ' ...\n'
+
+
 class testCmdLineArgsModule(unittest.TestCase):
 
     @mock.patch('sys.stdout')
@@ -25,9 +33,7 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.iExitCode, 3)
 
-        sOutput = 'usage: elfws [-h]\n'
-        sOutput += '             {check-rules,create,list-parsers,report,show,suppress,version}\n'
-        sOutput += '             ...\n'
+        sOutput = get_top_level_usage()
         sOutput += '\n'
         sOutput += 'Suppresses Warnings in logfiles.\n'
         sOutput += '\n'
