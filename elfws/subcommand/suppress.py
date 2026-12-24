@@ -5,7 +5,7 @@ from elfws import suppression_results
 
 def suppress(oCommandLineArguments):
 
-    oResults = suppression_results.apply_suppression_file(oCommandLineArguments.log_file, oCommandLineArguments.suppression_file)
+    oResults = suppression_results.apply_suppression_files(oCommandLineArguments.log_file, oCommandLineArguments.suppression_files)
 
     display.print_results(oResults)
 

@@ -1,0 +1,5 @@
+suppress:
+  rules:
+    NO_ID:
+      - msg: This is a warning without an ID
+        coment: misspelled

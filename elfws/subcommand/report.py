@@ -7,7 +7,7 @@ from elfws.exit_code import ExitCode
 
 
 def report(oCommandLineArguments):
-    oResults = suppression_results.apply_suppression_file(oCommandLineArguments.log_file, oCommandLineArguments.suppression_file)
+    oResults = suppression_results.apply_suppression_files(oCommandLineArguments.log_file, oCommandLineArguments.suppression_files)
 
     lReport = build_report(oResults)
     output_file.write_report_file(oCommandLineArguments.report_file, lReport)
@@ -32,7 +32,7 @@ def build_report(oResults):
 
 def build_header(oResults):
     lReturn = []
-    lReturn.extend(display.build_header(oResults.sLogFileName, oResults.sSuppressionFileName))
+    lReturn.extend(display.build_header(oResults.sLogFileName, oResults.lSuppressionFileNames))
     lReturn.extend(display.build_table_of_contents())
     return lReturn
 

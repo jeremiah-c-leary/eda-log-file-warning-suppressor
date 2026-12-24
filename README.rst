@@ -128,6 +128,7 @@ check-rules
 -----------
 
 Use the check-rules subcommand to check a suppression file for errors without needing a log file.
+Several suppression files can be given, for example one for each IP used in the design along with the design's own (see Using Several Suppression Files in the documentation).
 This is useful in a pre-commit hook, or as a quick step in a continuous integration (CI) flow.
 
 It runs the same checks as every subcommand which reads a suppression file (see Checking Suppression Files in the documentation).
@@ -140,10 +141,10 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws check-rules -h
 
-   usage: elfws check-rules [-h] suppression_file
+   usage: elfws check-rules [-h] suppression_file [suppression_file ...]
 
    positional arguments:
-     suppression_file  YAML formatted warning suppression file
+     suppression_file  YAML formatted warning suppression files
 
    options:
      -h, --help        show this help message and exit
@@ -189,6 +190,7 @@ The report will show the following information:
 * Summary of suppression rules and warnings
 
 The report can be used during reviews to ensure the suppressions are valid.
+Several suppression files can be given, for example one for each IP used in the design along with the design's own (see Using Several Suppression Files in the documentation).
 
 This command has the option argument **--junit**, which will output a JUnit XML file.
 This file can be used with continuous integration tools to check for new warnings.
@@ -203,11 +205,12 @@ The arguments for the subcommand can be listed using the *-h* option:
    $ elfws report -h
 
    usage: elfws report [-h] [--junit JUNIT] [--exit-zero]
-                       log_file suppression_file report_file
+                       log_file suppression_file [suppression_file ...]
+                       report_file
 
    positional arguments:
      log_file          Log file to check for warnings
-     suppression_file  YAML formatted warning suppression file
+     suppression_file  YAML formatted warning suppression files
      report_file       Output report file
 
    options:
@@ -250,6 +253,7 @@ Use the suppress subcommand to suppress warnings in a logfile.
 
 This can be useful when creating a suppression rule file.
 It reports the results to the screen and only shows warnings which have not been suppressed.
+Several suppression files can be given, for example one for each IP used in the design along with the design's own (see Using Several Suppression Files in the documentation).
 
 This subcommand can also be used in a continuous integration (CI) flow:
 when problems are found, suppress exits with a non-zero exit code (see Exit Codes in the documentation).
@@ -261,11 +265,12 @@ The arguments for the subcommand can be listed using the *-h* option:
 
    $ elfws suppress -h
 
-   usage: elfws suppress [-h] [--exit-zero] log_file suppression_file
+   usage: elfws suppress [-h] [--exit-zero]
+                         log_file suppression_file [suppression_file ...]
 
    positional arguments:
      log_file          Log file to check for warnings
-     suppression_file  YAML formatted warning suppression file
+     suppression_file  YAML formatted warning suppression files
 
    options:
      -h, --help        show this help message and exit

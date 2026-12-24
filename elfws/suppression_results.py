@@ -7,10 +7,10 @@ from elfws import suppression_list
 from elfws.exit_code import ExitCode
 
 
-def apply_suppression_file(sLogFileName, sSuppressionFileName):
-    oSupList = suppression_file.read_suppression_list(sSuppressionFileName)
+def apply_suppression_files(sLogFileName, lSuppressionFileNames):
+    oSupList = suppression_file.read_suppression_files(lSuppressionFileNames)
     oWarnList = log_file.read_warning_list(sLogFileName)
-    oResults = SuppressionResults(sLogFileName, oWarnList, sSuppressionFileName, oSupList)
+    oResults = SuppressionResults(sLogFileName, oWarnList, lSuppressionFileNames, oSupList)
     oResults.apply_suppression_rules()
     return oResults
 
@@ -35,18 +35,18 @@ def choose_exit_code(oResults, fExitZero):
 def create_results_without_suppression_file(sLogFileName):
     oWarnList = log_file.read_warning_list(sLogFileName)
     oSupList = suppression_list.SuppressionList()
-    return SuppressionResults(sLogFileName, oWarnList, suppression.NOT_SPECIFIED, oSupList)
+    return SuppressionResults(sLogFileName, oWarnList, [suppression.NOT_SPECIFIED], oSupList)
 
 
 class SuppressionResults():
     '''
-    The warnings in a log file after a suppression file has been applied to them.
+    The warnings in a log file after the suppression files have been applied to them.
     '''
 
-    def __init__(self, sLogFileName, oWarnList, sSuppressionFileName, oSupList):
+    def __init__(self, sLogFileName, oWarnList, lSuppressionFileNames, oSupList):
         self.sLogFileName = sLogFileName
         self.oWarnList = oWarnList
-        self.sSuppressionFileName = sSuppressionFileName
+        self.lSuppressionFileNames = lSuppressionFileNames
         self.oSupList = oSupList
 
     def apply_suppression_rules(self):

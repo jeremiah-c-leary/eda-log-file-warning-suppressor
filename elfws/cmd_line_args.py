@@ -42,7 +42,7 @@ def print_help_if_no_command_line_options_given(oParser):
 
 def build_check_rules_subparser(oSubparser):
     parser = oSubparser.add_parser('check-rules', help='Check a suppression file for errors')
-    parser.add_argument('suppression_file', help='YAML formatted warning suppression file')
+    parser.add_argument('suppression_files', nargs='+', metavar='suppression_file', help='YAML formatted warning suppression files')
 
     parser.set_defaults(run_subcommand=subcommand.check_rules.check_rules)
 
@@ -76,7 +76,7 @@ def build_suppress_subparser(oSubparser):
 
 def add_file_arguments_to_parser(oParser):
     oParser.add_argument('log_file', help='Log file to check for warnings')
-    oParser.add_argument('suppression_file', help='YAML formatted warning suppression file')
+    oParser.add_argument('suppression_files', nargs='+', metavar='suppression_file', help='YAML formatted warning suppression files')
 
 
 def build_show_subparser(oSubparser):

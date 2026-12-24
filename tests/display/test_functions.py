@@ -25,7 +25,7 @@ class test_functions(unittest.TestCase):
         lExpected.append('Suppression Rule File : some_rule_file.yaml')
         lExpected.append('')
 
-        lActual = display.build_header('some_log_file.log', 'some_rule_file.yaml')
+        lActual = display.build_header('some_log_file.log', ['some_rule_file.yaml'])
 
         for iIndex, sLine in enumerate(lExpected):
             if iIndex == 2:
@@ -181,7 +181,7 @@ class test_functions(unittest.TestCase):
         lExpected.append('')
         lExpected.append('='*80)
 
-        oResults = suppression_results.apply_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml')
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
 
         lActual = display.build_report_summary_section(oResults)
 
@@ -210,7 +210,7 @@ class test_functions(unittest.TestCase):
         mock_stdout.write.assert_has_calls([mock.call('first'), mock.call('\n'), mock.call('second'), mock.call('\n')])
 
     def test_build_failure_summary(self):
-        oResults = suppression_results.apply_suppression_file('tests/vendor/microsemi/designer/warning_messages.log', 'tests/subcommand/report/suppress_microsemi_designer_logfile.yaml')
+        oResults = suppression_results.apply_suppression_files('tests/vendor/microsemi/designer/warning_messages.log', ['tests/subcommand/report/suppress_microsemi_designer_logfile.yaml'])
         sExpected = 'ELFWS: 1 unsuppressed warning, 3 warnings suppressed by multiple rules, 1 unused suppression rule. See report.rpt'
         self.assertEqual(sExpected, display.build_failure_summary(oResults, 'report.rpt'))
 
@@ -222,14 +222,14 @@ class test_functions(unittest.TestCase):
     def test_build_check_rules_lines_all_commented(self):
         oSupList = suppression_list.SuppressionList()
         oSupList.add_suppression(suppression.Suppression('A', 'x', 'jcl', 'why'))
-        self.assertEqual(['ELFWS: sup.yaml is valid: 1 rule.'], display.build_check_rules_lines('sup.yaml', oSupList))
+        self.assertEqual(['ELFWS: sup.yaml is valid: 1 rule.'], display.build_check_rules_lines(['sup.yaml'], oSupList))
 
     def test_build_check_rules_lines_lists_rules_without_a_comment(self):
         oSupList = suppression_list.SuppressionList()
         oSupList.add_suppression(suppression.Suppression('A', 'x', 'jcl', 'why'))
         oSupList.add_suppression(suppression.Suppression('B', 'port unused', 'elfws', suppression.COMMENT_PLACEHOLDER))
         lExpected = ['ELFWS: sup.yaml is valid: 2 rules.', '', 'Rules without a comment:', '  B : port unused']
-        self.assertEqual(lExpected, display.build_check_rules_lines('sup.yaml', oSupList))
+        self.assertEqual(lExpected, display.build_check_rules_lines(['sup.yaml'], oSupList))
 
     def test_ticket_lines_appear_only_when_rule_has_a_ticket(self):
         oSuppression = suppression.Suppression('A', 'port unused', 'jcl', 'why')
@@ -242,3 +242,25 @@ class test_functions(unittest.TestCase):
         lItem = display.build_suppression_item(oSuppression, 4)
         self.assertEqual(['    Comment    : why', '    Ticket     : ABC-123'], lItem[3:5])
 
+    def test_header_lists_every_suppression_file(self):
+        lActual = display.build_header('some_log_file.log', ['ip.yaml', 'project.yaml'])
+        self.assertEqual(['Suppression Rule File : ip.yaml', '                        project.yaml'], lActual[4:6])
+
+    def test_suppression_file_lines_appear_only_when_rule_has_one(self):
+        oSuppression = suppression.Suppression('A', 'port unused', 'jcl', 'why')
+        self.assertNotIn('File', '\n'.join(display.build_suppressed_warning_header(oSuppression)))
+        self.assertNotIn('File', '\n'.join(display.build_suppression_item(oSuppression)))
+
+        oSuppression.suppression_file = 'ip.yaml'
+        lHeader = display.build_suppressed_warning_header(oSuppression, 2)
+        self.assertEqual(['  Suppression File    : ip.yaml', '  Suppression Author  : jcl'], lHeader[1:3])
+        lItem = display.build_suppression_item(oSuppression, 4)
+        self.assertEqual(['    File       : ip.yaml', '    Warning ID : A'], lItem[0:2])
+
+    def test_build_check_rules_lines_w_several_files(self):
+        oSupList = suppression_list.SuppressionList()
+        oSuppression = suppression.Suppression('A', 'port unused', suppression.NOT_SPECIFIED, suppression.NOT_SPECIFIED)
+        oSuppression.suppression_file = 'ip.yaml'
+        oSupList.add_suppression(oSuppression)
+        lExpected = ['ELFWS: ip.yaml, project.yaml are valid: 1 rule.', '', 'Rules without a comment:', '  ip.yaml: A : port unused']
+        self.assertEqual(lExpected, display.build_check_rules_lines(['ip.yaml', 'project.yaml'], oSupList))

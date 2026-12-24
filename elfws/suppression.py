@@ -15,6 +15,7 @@ class Suppression():
         self.author = author
         self.comment = comment
         self.ticket = ''
+        self.suppression_file = ''
         self.investigate = False
         self.suppressed_warnings = []
         self.options = []
@@ -57,6 +58,12 @@ class Suppression():
 
     def has_ticket(self):
         return self.ticket != ''
+
+    def get_suppression_file(self):
+        return self.suppression_file
+
+    def has_suppression_file(self):
+        return self.suppression_file != ''
 
     def has_option(self, sOption):
         return sOption in self.options

@@ -53,11 +53,12 @@ class testCmdLineArgsModule(unittest.TestCase):
 
         self.assertEqual(oContext.exception.code, 0)
 
-        sOutput = 'usage: elfws suppress [-h] [--exit-zero] log_file suppression_file\n'
+        sOutput = 'usage: elfws suppress [-h] [--exit-zero]\n'
+        sOutput += '                      log_file suppression_file [suppression_file ...]\n'
         sOutput += '\n'
         sOutput += 'positional arguments:\n'
         sOutput += '  log_file          Log file to check for warnings\n'
-        sOutput += '  suppression_file  YAML formatted warning suppression file\n'
+        sOutput += '  suppression_file  YAML formatted warning suppression files\n'
         sOutput += '\n'
         sOutput += get_argparse_options_heading()
         sOutput += '  -h, --help        show this help message and exit\n'
@@ -91,3 +92,19 @@ class testCmdLineArgsModule(unittest.TestCase):
                 with mock.patch('sys.argv', ['elfws', sSubcommand] + lArgs + ['--exit-zero']):
                     self.assertTrue(cmd_line_args.parse_command_line_arguments().exit_zero)
 
+
+    def test_several_suppression_files(self):
+        for lArgs, sLogFile, lSuppressionFiles, sReportFile in [
+            (['report', 'log', 'sup.yaml', 'report.rpt'], 'log', ['sup.yaml'], 'report.rpt'),
+            (['report', 'log', 'ip.yaml', 'sup.yaml', 'report.rpt'], 'log', ['ip.yaml', 'sup.yaml'], 'report.rpt'),
+        ]:
+            with mock.patch('sys.argv', ['elfws'] + lArgs):
+                oCommandLineArguments = cmd_line_args.parse_command_line_arguments()
+            self.assertEqual(sLogFile, oCommandLineArguments.log_file)
+            self.assertEqual(lSuppressionFiles, oCommandLineArguments.suppression_files)
+            self.assertEqual(sReportFile, oCommandLineArguments.report_file)
+
+        with mock.patch('sys.argv', ['elfws', 'suppress', 'log', 'ip.yaml', 'sup.yaml']):
+            self.assertEqual(['ip.yaml', 'sup.yaml'], cmd_line_args.parse_command_line_arguments().suppression_files)
+        with mock.patch('sys.argv', ['elfws', 'check-rules', 'ip.yaml', 'sup.yaml']):
+            self.assertEqual(['ip.yaml', 'sup.yaml'], cmd_line_args.parse_command_line_arguments().suppression_files)

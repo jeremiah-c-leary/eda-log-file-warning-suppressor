@@ -62,7 +62,10 @@ def build_junit_unused_suppression_rule_testcase(oSupList):
 
 
 def build_unused_rule_text(oSup):
-    lFields = [oSup.get_warning_id(), oSup.get_author(), oSup.get_message(), oSup.get_comment()]
+    lFields = []
+    if oSup.has_suppression_file():
+        lFields.append(oSup.get_suppression_file())
+    lFields.extend([oSup.get_warning_id(), oSup.get_author(), oSup.get_message(), oSup.get_comment()])
     if oSup.has_ticket():
         lFields.append(oSup.get_ticket())
     return '[' + ']['.join(lFields) + ']'
