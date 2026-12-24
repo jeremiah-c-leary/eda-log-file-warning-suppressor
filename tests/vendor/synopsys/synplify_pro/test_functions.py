@@ -2,7 +2,7 @@
 import os
 import unittest
 
-from elfws.vendor.synopsys import synplify_pro
+from elfws.vendor.synopsys.synplify_pro.base import srr as synplify_pro
 from tests import test_utils
 
 

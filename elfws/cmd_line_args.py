@@ -19,6 +19,7 @@ def parse_command_line_arguments():
 
     build_check_rules_subparser(subparsers)
     build_create_subparser(subparsers)
+    build_list_parsers_subparser(subparsers)
     build_report_subparser(subparsers)
     build_show_subparser(subparsers)
     build_suppress_subparser(subparsers)
@@ -57,6 +58,12 @@ def build_create_subparser(oSubparser):
     parser.set_defaults(run_subcommand=subcommand.create.create)
 
 
+def build_list_parsers_subparser(oSubparser):
+    parser = oSubparser.add_parser('list-parsers', help='List the built-in parsers')
+
+    parser.set_defaults(run_subcommand=subcommand.list_parsers.list_parsers)
+
+
 def build_report_subparser(oSubparser):
     parser = oSubparser.add_parser('report', help='Generate an audit report')
     add_parser_argument_to_parser(parser)
@@ -93,7 +100,7 @@ def build_show_subparser(oSubparser):
 
 
 def add_parser_argument_to_parser(oParser):
-    oParser.add_argument('--parser', required=True, help='Parser for the log file: a built-in parser name, such as xilinx/vivado, or the path to a parser file')
+    oParser.add_argument('--parser', required=True, help='Parser for the log file: a built-in parser name, such as amd/vivado/base/runme, or the path to a parser file')
 
 
 def add_exit_zero_argument_to_parser(oParser):

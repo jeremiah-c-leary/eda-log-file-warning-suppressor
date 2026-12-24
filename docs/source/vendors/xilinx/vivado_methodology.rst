@@ -1,6 +1,8 @@
 Vivado Methodology
 ~~~~~~~~~~~~~~~~~~
 
+Use it with :code:`--parser amd/vivado/base/methodology`.
+
 The Vivado methologoy report has a single warning format, but two different type of warnings:  critical warnings and non critical warnings.
 Some warning messages can also span multiple lines.
 

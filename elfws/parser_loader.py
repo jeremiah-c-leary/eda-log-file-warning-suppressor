@@ -31,7 +31,7 @@ def create_warning_list(lLogFile, sLogFileName, sParserName):
 
 def load_parser(sParserName):
     '''
-    Finds, imports and checks the named parser.
+    Imports and checks the named parser.
 
     Parameters:
 
@@ -39,140 +39,35 @@ def load_parser(sParserName):
 
     Returns:  (module)
     '''
-    sParserPath = find_parser_path(sParserName)
-    mParser = import_parser_module(sParserPath, sParserName)
+    mParser = import_parser(sParserName)
     raise_if_parser_is_missing_functions(mParser, sParserName)
 
     return mParser
 
 
-def find_parser_path(sParserName):
+def import_parser(sParserName):
     if is_parser_file_path(sParserName):
-        return find_user_parser_path(sParserName)
-    return find_built_in_parser_path(sParserName)
+        return import_user_parser(sParserName)
+    return import_built_in_parser(sParserName)
 
 
 def is_parser_file_path(sParserName):
     return sParserName.endswith('.py')
 
 
-def find_user_parser_path(sParserName):
-    if not os.path.isfile(sParserName):
-        raise_parser_error('ERROR: Parser file ' + sParserName + ' does not exist.')
-    return sParserName
-
-
-def find_built_in_parser_path(sParserName):
-    lParserNames = get_built_in_parser_names()
-    if sParserName not in lParserNames:
-        sMessage = build_unknown_parser_message(sParserName, lParserNames)
-        raise_parser_error(sMessage)
-    sParserPath = os.path.join(get_built_in_vendor_directory(), sParserName + '.py')
-
-    return sParserPath
-
-
-def get_built_in_parser_names():
+def import_user_parser(sParserName):
     '''
-    Lists the names of the built-in parsers, such as xilinx/vivado.
+    Imports a user parser from its file.
 
     Parameters:
 
-      None
-
-    Returns: (list of strings)
-    '''
-    lReturn = []
-    sVendorDirectory = get_built_in_vendor_directory()
-    for sVendor in get_vendors(sVendorDirectory):
-        for sTool in get_tools(os.path.join(sVendorDirectory, sVendor)):
-            lReturn.append(sVendor + '/' + sTool)
-
-    return lReturn
-
-
-def get_built_in_vendor_directory():
-    return os.path.join(os.path.dirname(__file__), 'vendor')
-
-
-def get_vendors(sVendorDirectory):
-    '''
-    Lists the vendor directories.
-
-    Parameters:
-
-      sVendorDirectory : (string)
-
-    Returns: (list of strings) directory names, sorted
-    '''
-    lReturn = []
-    for sListing in sorted(os.listdir(sVendorDirectory)):
-        if sListing.startswith('__'):
-            continue
-        if os.path.isdir(os.path.join(sVendorDirectory, sListing)):
-            lReturn.append(sListing)
-
-    return lReturn
-
-
-def get_tools(sVendorPath):
-    '''
-    Lists the parser files for a vendor.
-
-    Parameters:
-
-      sVendorPath : (string)
-
-    Returns: (list of strings) file names without the .py extension, sorted
-    '''
-    lReturn = []
-    for sListing in sorted(os.listdir(sVendorPath)):
-        if not is_parser_file(sVendorPath, sListing):
-            continue
-        lReturn.append(remove_extension(sListing))
-
-    return lReturn
-
-
-def is_parser_file(sVendorPath, sListing):
-    if sListing.startswith('__'):
-        return False
-    if sListing.startswith('.'):
-        return False
-    if sListing == 'utils.py':
-        return False
-    if not sListing.endswith('.py'):
-        return False
-    if not os.path.isfile(os.path.join(sVendorPath, sListing)):
-        return False
-    return True
-
-
-def remove_extension(sString):
-    return os.path.splitext(sString)[0]
-
-
-def build_unknown_parser_message(sParserName, lParserNames):
-    lLines = ['ERROR: No parser named ' + sParserName + '.  Available parsers:']
-    for sName in lParserNames:
-        lLines.append('  ' + sName)
-
-    return '\n'.join(lLines)
-
-
-def import_parser_module(sParserPath, sParserName):
-    '''
-    Imports a parser from its file.
-
-    Parameters:
-
-      sParserPath : (string)
-
-      sParserName : (string) used in error messages
+      sParserName : (string) the path to the parser file
 
     Returns : (module)
     '''
-    sAbsolutePath = os.path.abspath(sParserPath)
+    if not os.path.isfile(sParserName):
+        raise_parser_error('ERROR: Parser file ' + sParserName + ' does not exist.')
+    sAbsolutePath = os.path.abspath(sParserName)
     sModuleName = 'elfws_parser_' + re.sub(r'\W', '_', sAbsolutePath)
     try:
         return execute_parser_module(sModuleName, sAbsolutePath)
@@ -188,6 +83,136 @@ def execute_parser_module(sModuleName, sAbsolutePath):
     oSpec.loader.exec_module(mParser)
 
     return mParser
+
+
+def import_built_in_parser(sParserName):
+    '''
+    Imports a built-in parser as a package module, so it can import the helpers in its own version directory.
+
+    Parameters:
+
+      sParserName : (string) for example amd/vivado/base/runme
+
+    Returns : (module)
+    '''
+    lParserNames = get_built_in_parser_names()
+    if sParserName not in lParserNames:
+        sMessage = build_unknown_parser_message(sParserName, lParserNames)
+        raise_parser_error(sMessage)
+    sModuleName = 'elfws.vendor.' + sParserName.replace('/', '.')
+
+    return importlib.import_module(sModuleName)
+
+
+def get_built_in_parser_names():
+    '''
+    Lists the names of the built-in parsers: vendor/tool/version/artifact, such as amd/vivado/base/runme.
+
+    Parameters:
+
+      None
+
+    Returns: (list of strings) sorted
+    '''
+    lReturn = []
+    for sToolName in find_built_in_tool_names():
+        for sVersion in get_directories(build_built_in_path(sToolName)):
+            sVersionName = sToolName + '/' + sVersion
+            lReturn.extend(build_parser_names(sVersionName))
+
+    return lReturn
+
+
+def find_built_in_tool_names():
+    lReturn = []
+    sVendorDirectory = get_built_in_vendor_directory()
+    for sVendor in get_directories(sVendorDirectory):
+        for sTool in get_directories(os.path.join(sVendorDirectory, sVendor)):
+            lReturn.append(sVendor + '/' + sTool)
+
+    return lReturn
+
+
+def get_directories(sDirectory):
+    '''
+    Lists the directories in a directory, ignoring Python's own, such as __pycache__.
+
+    Parameters:
+
+      sDirectory : (string)
+
+    Returns: (list of strings) directory names, sorted
+    '''
+    lReturn = []
+    for sListing in sorted(os.listdir(sDirectory)):
+        if sListing.startswith('__'):
+            continue
+        if os.path.isdir(os.path.join(sDirectory, sListing)):
+            lReturn.append(sListing)
+
+    return lReturn
+
+
+def build_parser_names(sVersionName):
+    lReturn = []
+    for sArtifact in get_parser_files(build_built_in_path(sVersionName)):
+        lReturn.append(sVersionName + '/' + sArtifact)
+
+    return lReturn
+
+
+def build_built_in_path(sName):
+    lParts = sName.split('/')
+    return os.path.join(get_built_in_vendor_directory(), *lParts)
+
+
+def get_built_in_vendor_directory():
+    return os.path.join(os.path.dirname(__file__), 'vendor')
+
+
+def get_parser_files(sDirectory):
+    '''
+    Lists the parser files in a version directory.
+
+    Parameters:
+
+      sDirectory : (string)
+
+    Returns: (list of strings) file names without the .py extension, sorted
+    '''
+    lReturn = []
+    for sListing in sorted(os.listdir(sDirectory)):
+        if not is_parser_file(sDirectory, sListing):
+            continue
+        lReturn.append(remove_extension(sListing))
+
+    return lReturn
+
+
+def is_parser_file(sDirectory, sListing):
+    if sListing.startswith('__'):
+        return False
+    if sListing.startswith('.'):
+        return False
+    if sListing == 'utils.py':
+        return False
+    if not sListing.endswith('.py'):
+        return False
+    if not os.path.isfile(os.path.join(sDirectory, sListing)):
+        return False
+    return True
+
+
+def remove_extension(sString):
+    return os.path.splitext(sString)[0]
+
+
+def build_unknown_parser_message(sParserName, lParserNames):
+    lLines = ['ERROR: No parser named ' + sParserName + '.  Available parsers:']
+    for sName in lParserNames:
+        lLines.append('  ' + sName)
+
+    return '\n'.join(lLines)
 
 
 def raise_if_parser_is_missing_functions(mParser, sParserName):

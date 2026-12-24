@@ -2,7 +2,7 @@
 import os
 import unittest
 
-from elfws.vendor.microsemi import designer
+from elfws.vendor.microchip.designer.base import log as designer
 from tests import test_utils
 
 lLogFile = test_utils.read_file(os.path.join(os.path.dirname(__file__), 'warning_messages.log'))

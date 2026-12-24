@@ -16,25 +16,20 @@ ELFWS uses the following directory structure for vendors and their tools:
          |
          +-- <vendor name>
               |
-              +-- <tool_name>.py
+              +-- <tool name>
+                   |
+                   +-- <parser version>
+                        |
+                        +-- <artifact>.py
 
-For example, for our example the tools Microsemi Designer and Mentor Graphics Precision are in this directory structure:
+where:
 
-.. code-block:: text
+* **vendor name** is the current name of the company, such as *amd* or *siemens*.
+* **tool name** is the tool, such as *vivado* or *questa_cdc*.
+* **parser version** is *base* for the format the parser was originally written for, or *v* followed by the tool release where the format changed, using underscores, such as *v2026_3*.
+* **artifact** is the kind of file the parser reads, such as *runme* for a :code:`runme.log`.
 
-   elfws
-    |
-    +-- vendor
-         |
-         +-- mentor_graphics
-         |    |
-         |    +-- precision.py
-         |
-         +-- microsemi
-              |
-              +-- designer.py
-
-The vendor directories and tool files expand as they are added:
+For example, the Vivado and Questa CDC parsers are in this directory structure:
 
 .. code-block:: text
 
@@ -42,23 +37,52 @@ The vendor directories and tool files expand as they are added:
     |
     +-- vendor
          |
-         +-- mentor_graphics
+         +-- amd
          |    |
-         |    +-- precision.py
-         |    +-- questa_sim.py
+         |    +-- vivado
+         |         |
+         |         +-- base
+         |              |
+         |              +-- methodology.py
+         |              +-- runme.py
          |
-         +-- microsemi
-         |    |
-         |    +-- designer.py
-         |
-         +-- synopsys
+         +-- siemens
               |
-              +-- synplify_pro.py
-              +-- design_compiler.py 
+              +-- questa_cdc
+                   |
+                   +-- base
+                        |
+                        +-- cdc_detail.py
+                        +-- cdc_run.py
+                        +-- utils.py
 
-Each tool file is a parser, named by its vendor directory and file name without the extension.
-For example, *microsemi/designer* is the parser in :code:`elfws/vendor/microsemi/designer.py`.
+Each artifact file is a parser, named by its path without the extension.
+For example, *amd/vivado/base/runme* is the parser in :code:`elfws/vendor/amd/vivado/base/runme.py`.
+Every directory contains an empty :code:`__init__.py` file.
 
 The **--parser** option names the parser to use.
 ELFWS asks the parser whether it recognizes the log file, and stops with exit code 2 if it does not.
 Otherwise it uses the extract_warnings function to parse out the warnings in the file.
+
+Helpers Shared by a Tool's Parsers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Code shared by the parsers of one tool goes in a :code:`utils.py` file in the same version directory, and is imported relative to it:
+
+.. code-block:: python
+
+   from . import utils as cdc_utils
+
+A :code:`utils.py` file is not a parser, so it is not listed by **elfws list-parsers**.
+Parsers do not share code with other tools or vendors.
+
+Adding a Parser Version
+~~~~~~~~~~~~~~~~~~~~~~~
+
+When a tool changes the format of one of its files:
+
+1. Copy the whole latest version directory to a new version directory, such as :code:`v2026_3`.
+2. Update the parser for the changed file in the new directory.
+
+Every version directory is complete on its own, including unchanged parsers and :code:`utils.py`.
+Existing version directories are never changed or removed, so anyone using them is not affected.

@@ -3,13 +3,13 @@ from elfws import warning
 from elfws import warning_list
 
 from elfws.vendor import utils as vendor_utils
-from elfws.vendor.mentor_graphics import utils as cdc_utils
+from . import utils as cdc_utils
 
 LAST_HEADER_LINE_INDEX = 20
 
 
 def get_vendor():
-    return ['Mentor Graphics']
+    return ['Siemens', 'Mentor Graphics']
 
 
 def get_tool_name():
