@@ -330,7 +330,7 @@ There are no arguments for this subcommand.
 
    $ elfws version
 
-   EDA Log File Warning Suppressor (ELFWS) version 1.0.0
+   EDA Log File Warning Suppressor (ELFWS) version 2.0.0
 
 
 Documentation
